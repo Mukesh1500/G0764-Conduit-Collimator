@@ -1808,6 +1808,86 @@
       }
     }
 
+    updateHUD() {
+      if (!this.state) return;
+      const s = this.state;
+      this.dom.hudLevelText.textContent = `LEVEL ${s.def.id} / 10 â€” ${s.def.title}`;
+
+      const hp = Math.round(s.player.health);
+      this.dom.hudHealthBar.style.width = `${hp}%`;
+      this.dom.hudHealthBar.classList.toggle("low", hp <= 35);
+      this.dom.hudHealthText.textContent = `${hp}%`;
+
+      const collected = s.tokens.filter(t => t.collected).length;
+      this.dom.hudTokens.textContent = `${collected} / ${s.tokens.length}`;
+
+      const actTargets = s.apertures.filter(a => a.activated).length;
+      this.dom.hudTargets.textContent = `${actTargets} / ${s.apertures.length}`;
+
+      const col = s.collimators[this.selectedCollimatorIdx];
+      const focusPct = Math.round(col.focus * 100);
+      const anyAligned = s.beams.some(b => b.aligned);
+      if (!this.beamActive) {
+        this.dom.hudAlignment.textContent = `STANDBY (${focusPct}%)`;
+        this.dom.hudAlignment.className = "t-val";
+      } else if (anyAligned) {
+        this.dom.hudAlignment.textContent = `LOCKED (${focusPct}%)`;
+        this.dom.hudAlignment.className = "t-val green";
+      } else if (col.focus >= 0.84) {
+        this.dom.hudAlignment.textContent = `PARALLEL (${focusPct}%)`;
+        this.dom.hudAlignment.className = "t-val cyan";
+      } else {
+        this.dom.hudAlignment.textContent = `WIDE (${focusPct}% W)`;
+        this.dom.hudAlignment.className = "t-val yellow";
+      }
+
+      // Voltage surge status
+      const hasActiveSurge = s.surges.some(sg => sg.status === "active");
+      const hasWarnSurge = s.surges.some(sg => sg.status === "warn");
+      if (s.surges.length === 0) {
+        this.dom.hudSurge.textContent = "NONE";
+        this.dom.hudSurge.className = "t-val";
+      } else if (hasActiveSurge) {
+        this.dom.hudSurge.textContent = "ACTIVE ARC!";
+        this.dom.hudSurge.className = "t-val red";
+      } else if (hasWarnSurge) {
+        this.dom.hudSurge.textContent = "WARNING!";
+        this.dom.hudSurge.className = "t-val yellow";
+      } else {
+        this.dom.hudSurge.textContent = "CLEAR";
+        this.dom.hudSurge.className = "t-val green";
+      }
+
+      // Wind indicator
+      if (!s.wind.enabled) {
+        this.dom.hudWind.textContent = "CALM";
+        this.dom.hudWind.className = "t-val";
+      } else if (s.wind.phase === "gust") {
+        this.dom.hudWind.textContent = `${s.wind.label} (${s.wind.intensity})`;
+        this.dom.hudWind.className = "t-val cyan";
+      } else if (s.wind.phase === "warn") {
+        this.dom.hudWind.textContent = `WARN ${s.wind.label}`;
+        this.dom.hudWind.className = "t-val yellow";
+      } else {
+        this.dom.hudWind.textContent = `CALM (${s.wind.timer.toFixed(0)}s)`;
+        this.dom.hudWind.className = "t-val";
+      }
+
+      // Timer
+      if (s.def.timeLimit > 0) {
+        const rem = Math.max(0, s.def.timeLimit - s.elapsed);
+        this.dom.hudTimerLabel.textContent = "TIME LEFT";
+        this.dom.hudTimer.textContent = `${rem.toFixed(1)}s`;
+        this.dom.hudTimer.className = rem <= 15 ? "t-val red" : "t-val yellow";
+      } else {
+        this.dom.hudTimerLabel.textContent = "TIMER";
+        const mins = Math.floor(s.elapsed / 60);
+        const secs = Math.floor(s.elapsed % 60);
+        this.dom.hudTimer.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        this.dom.hudTimer.className = "t-val";
+      }
+    }
+
 
   }
 })();
