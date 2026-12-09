@@ -277,5 +277,89 @@
     }
   }
 
+  class Collimator {
+    constructor(cfg, index) {
+      this.index = index;
+      this.x = cfg.x;
+      this.y = cfg.y;
+      this.minX = cfg.minX ?? BORDER + 20;
+      this.maxX = cfg.maxX ?? CANVAS_W - BORDER - 20;
+      this.minY = cfg.minY ?? BORDER + 20;
+      this.maxY = cfg.maxY ?? CANVAS_H - BORDER - 20;
+      this.angle = cfg.angle ?? 0;
+      this.focus = cfg.focus ?? 0.65; // 0 = wide spread, 1 = tight parallel rays
+      this.isPlayerMounted = Boolean(cfg.playerMounted);
+      this.radius = 18;
+      this.vx = 0;
+      this.vy = 0;
+    }
+
+    get spreadRadians() {
+      return (1 - this.focus) * 0.26; // 15deg wide down to 0deg parallel
+    }
+
+    get raySpacing() {
+      return 13 - this.focus * 5.5; // narrows visibly as focus -> 1
+    }
+
+    draw(ctx, isSelected, beamActive, beamAligned) {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+
+      // Selection ring (for multi-beam clarity & mouse target)
+      if (isSelected) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 24, 0, Math.PI * 2);
+        ctx.strokeStyle = beamAligned ? "rgba(52, 211, 153, 0.85)" : "rgba(34, 211, 238, 0.75)";
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Base mount (for secondary relay collimators)
+      if (!this.isPlayerMounted) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, 0, Math.PI * 2);
+        ctx.fillStyle = "#0b1526";
+        ctx.fill();
+        ctx.strokeStyle = isSelected ? "#22d3ee" : "#475569";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Rotating collimator assembly & narrowing jaws
+      ctx.rotate(this.angle);
+      const jawGap = 9 - this.focus * 4.8;
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 8, 0, Math.PI * 2);
+      ctx.fillStyle = beamAligned ? "#10b981" : beamActive ? "#22d3ee" : "#0284c7";
+      ctx.fill();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(5, -jawGap - 4, 18, 4);
+      ctx.strokeRect(5, -jawGap - 4, 18, 4);
+      ctx.fillRect(5, jawGap, 18, 4);
+      ctx.strokeRect(5, jawGap, 18, 4);
+
+      if (beamActive) {
+        ctx.fillStyle = beamAligned ? "#34d399" : "#67e8f9";
+        ctx.fillRect(20, -4, 4, 8);
+      }
+      ctx.restore();
+
+      // Label badge for multi-beam identification
+      ctx.save();
+      ctx.font = "bold 10px Consolas, monospace";
+      ctx.fillStyle = isSelected ? "#22d3ee" : "#94a3b8";
+      ctx.textAlign = "center";
+      ctx.fillText(`C${this.index + 1}`, this.x, this.y - 26);
+      ctx.restore();
+    }
+  }
+
 
 })();
