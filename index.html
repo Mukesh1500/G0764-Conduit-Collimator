@@ -14,7 +14,7 @@
         <span class="badge-code">G0764</span>
         <div>
           <div class="hud-game-name">CONDUIT COLLIMATOR</div>
-          <div class="hud-level-name" id="hud-level-text">LEVEL 1 / 10 â€” Basic Beam Alignment</div>
+          <div class="hud-level-name" id="hud-level-text">LEVEL 1 / 10 — Basic Beam Alignment</div>
         </div>
       </div>
 
@@ -98,8 +98,8 @@
           <div class="controls-card">
             <div class="controls-heading">CONTROLS &amp; SYSTEM INPUTS</div>
             <div class="controls-grid">
-              <div class="ctrl"><kbd>â†</kbd> <kbd>â†’</kbd><span>Move Vehicle / Collimator Horizontally</span></div>
-              <div class="ctrl"><kbd>â†‘</kbd> <kbd>â†“</kbd><span>Adjust Vertical Positioning</span></div>
+              <div class="ctrl"><kbd>←</kbd> <kbd>→</kbd><span>Move Vehicle / Collimator Horizontally</span></div>
+              <div class="ctrl"><kbd>↑</kbd> <kbd>↓</kbd><span>Adjust Vertical Positioning</span></div>
               <div class="ctrl"><kbd>A</kbd> / <kbd>D</kbd><span>Rotate Collimator Angle</span></div>
               <div class="ctrl"><kbd>W</kbd> / <kbd>S</kbd><span>Fine-Tune Beam Alignment &amp; Width</span></div>
               <div class="ctrl"><kbd>Spacebar</kbd><span>Activate / Release Plasma Beam</span></div>
@@ -111,7 +111,7 @@
 
           <div class="btn-row">
             <button class="btn btn-primary" id="btn-start-game">START GAME</button>
-            <button class="btn btn-secondary" id="btn-open-levels">LEVEL SELECTION (1â€“10)</button>
+            <button class="btn btn-secondary" id="btn-open-levels">LEVEL SELECTION (1–10)</button>
             <button class="btn btn-secondary" id="btn-menu-sound">SOUND: ON</button>
           </div>
         </div>
@@ -121,7 +121,7 @@
       <div id="screen-levels" class="overlay hidden">
         <div class="panel panel-wide">
           <div class="kicker">PROGRESSION MATRIX // SAVED LOCALLY</div>
-          <h2 class="panel-title">SELECT SUBSTATION LEVEL (1â€“10)</h2>
+          <h2 class="panel-title">SELECT SUBSTATION LEVEL (1–10)</h2>
           <p class="sub-note">Complete each level to unlock the next sector. Unlocked levels remain playable anytime.</p>
           <div id="level-grid" class="level-grid"></div>
           <div class="btn-row">
@@ -130,8 +130,88 @@
         </div>
       </div>
 
+      <!-- PAUSE OVERLAY -->
+      <div id="screen-pause" class="overlay hidden">
+        <div class="panel">
+          <div class="kicker">SYSTEM STANDBY</div>
+          <h2 class="panel-title" id="pause-title">PAUSED</h2>
+          <p class="lead-text" id="pause-objective"></p>
+          <div class="controls-grid compact">
+            <div class="ctrl"><kbd>← ↑ → ↓</kbd><span>Move / Position</span></div>
+            <div class="ctrl"><kbd>A / D</kbd><span>Rotate</span></div>
+            <div class="ctrl"><kbd>W / S</kbd><span>Fine-Tune Width/Align</span></div>
+            <div class="ctrl"><kbd>Space</kbd><span>Activate / Release Beam</span></div>
+            <div class="ctrl"><kbd>Mouse</kbd><span>Click &amp; Drag Controls</span></div>
+            <div class="ctrl"><kbd>R</kbd> / <kbd>Esc</kbd><span>Restart / Main Menu</span></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-resume">RESUME [P]</button>
+            <button class="btn btn-secondary" id="btn-pause-restart">RESTART [R]</button>
+            <button class="btn btn-secondary" id="btn-pause-levels">LEVELS</button>
+            <button class="btn btn-secondary" id="btn-pause-menu">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
 
+      <!-- LEVEL COMPLETE OVERLAY -->
+      <div id="screen-complete" class="overlay hidden">
+        <div class="panel panel-win">
+          <div class="kicker green-txt">APERTURES ACTIVATED // CONDUIT LOCKED</div>
+          <h2 class="panel-title" id="complete-title">LEVEL COMPLETE</h2>
+          <div class="stats-summary" id="complete-stats"></div>
+          <div class="btn-row">
+            <button class="btn btn-green" id="btn-next-level">NEXT LEVEL</button>
+            <button class="btn btn-secondary" id="btn-complete-replay">REPLAY [R]</button>
+            <button class="btn btn-secondary" id="btn-complete-levels">LEVEL SELECT</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME OVER OVERLAY -->
+      <div id="screen-gameover" class="overlay hidden">
+        <div class="panel panel-lose">
+          <div class="kicker red-txt">SUBSTATION CRITICAL FAULT</div>
+          <h2 class="panel-title">GAME OVER</h2>
+          <p class="lead-text" id="gameover-reason"></p>
+          <div class="btn-row">
+            <button class="btn btn-red" id="btn-retry">RETRY [R]</button>
+            <button class="btn btn-secondary" id="btn-gameover-menu">MAIN MENU [ESC]</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FINAL VICTORY OVERLAY (LEVEL 10) -->
+      <div id="screen-victory" class="overlay hidden">
+        <div class="panel panel-win">
+          <div class="kicker green-txt">ULTIMATE SUBSTATION FINALE COMPLETE</div>
+          <h2 class="panel-title">ALL 10 LEVELS CONQUERED!</h2>
+          <p class="lead-text">
+            Outstanding precision! You aligned all three plasma beams through the final substation relay trenches,
+            survived extreme voltage surges, and mastered the Plasma-Conduit Collimator.
+          </p>
+          <div class="stats-summary" id="victory-stats"></div>
+          <div class="btn-row">
+            <button class="btn btn-green" id="btn-victory-levels">LEVEL SELECT</button>
+            <button class="btn btn-secondary" id="btn-victory-replay">REPLAY FINALE</button>
+            <button class="btn btn-secondary" id="btn-victory-menu">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
     </main>
+
+    <!-- Bottom Controls Strip -->
+    <footer id="footer-bar">
+      <span><strong>Move:</strong> Arrow Keys</span>
+      <span><strong>Rotate:</strong> A / D</span>
+      <span><strong>Fine-Tune Width/Align:</strong> W / S</span>
+      <span><strong>Beam On/Off:</strong> Spacebar</span>
+      <span><strong>Drag Aim:</strong> Mouse</span>
+      <span><strong>Restart:</strong> R</span>
+      <span><strong>Pause:</strong> P</span>
+      <span><strong>Menu:</strong> Esc</span>
+    </footer>
   </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
