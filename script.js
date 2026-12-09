@@ -785,7 +785,7 @@
   class WindSystem {
     constructor(cfg) {
       this.enabled = Boolean(cfg && cfg.enabled);
-      this.directions = (cfg && cfg.directions) || [{ dx: 0, dy: 1, label: "SOUTH â†“" }];
+      this.directions = (cfg && cfg.directions) || [{ dx: 0, dy: 1, label: "SOUTH ↓" }];
       this.dirIndex = 0;
       this.calmSec = cfg?.calmSec ?? 5.0;
       this.warnSec = cfg?.warnSec ?? 2.0;
@@ -948,7 +948,7 @@
   class LevelManager {
     constructor() {
       this.levels = [
-        // LEVEL 1 â€“ Basic Beam Alignment
+        // LEVEL 1 – Basic Beam Alignment
         {
           id: 1,
           title: "Basic Beam Alignment",
@@ -971,7 +971,7 @@
           timeLimit: 0
         },
 
-        // LEVEL 2 â€“ Introduction to Voltage Surges
+        // LEVEL 2 – Introduction to Voltage Surges
         {
           id: 2,
           title: "Introduction to Voltage Surges",
@@ -997,7 +997,7 @@
           timeLimit: 0
         },
 
-        // LEVEL 3 â€“ Wind Gust Challenge
+        // LEVEL 3 – Wind Gust Challenge
         {
           id: 3,
           title: "Wind Gust Challenge",
@@ -1018,7 +1018,7 @@
           ],
           wind: {
             enabled: true,
-            directions: [{ dx: 0, dy: 1, label: "SOUTH â†“" }],
+            directions: [{ dx: 0, dy: 1, label: "SOUTH ↓" }],
             calmSec: 5.2, warnSec: 2.0, gustSec: 2.3, intensity: 95
           },
           tokens: [
@@ -1029,7 +1029,7 @@
           timeLimit: 0
         },
 
-        // LEVEL 4 â€“ Multiple Conduits
+        // LEVEL 4 – Multiple Conduits
         {
           id: 4,
           title: "Multiple Conduits",
@@ -1054,7 +1054,7 @@
           ],
           wind: {
             enabled: true,
-            directions: [{ dx: -1, dy: 0, label: "WEST â†" }],
+            directions: [{ dx: -1, dy: 0, label: "WEST ←" }],
             calmSec: 4.8, warnSec: 1.9, gustSec: 2.3, intensity: 102
           },
           tokens: [
@@ -1065,7 +1065,7 @@
           timeLimit: 0
         },
 
-        // LEVEL 5 â€“ Moving Target Apertures
+        // LEVEL 5 – Moving Target Apertures
         {
           id: 5,
           title: "Moving Target Apertures",
@@ -1088,7 +1088,7 @@
           ],
           wind: {
             enabled: true,
-            directions: [{ dx: 0, dy: -1, label: "NORTH â†‘" }],
+            directions: [{ dx: 0, dy: -1, label: "NORTH ↑" }],
             calmSec: 4.4, warnSec: 1.8, gustSec: 2.4, intensity: 115
           },
           tokens: [
@@ -1100,7 +1100,7 @@
           timeLimit: 0
         },
 
-        // LEVEL 6 â€“ Dual Beam Challenge
+        // LEVEL 6 – Dual Beam Challenge
         {
           id: 6,
           title: "Dual Beam Challenge",
@@ -1129,7 +1129,7 @@
           ],
           wind: {
             enabled: true,
-            directions: [{ dx: 0, dy: 1, label: "SOUTH â†“" }],
+            directions: [{ dx: 0, dy: 1, label: "SOUTH ↓" }],
             calmSec: 4.5, warnSec: 1.8, gustSec: 2.2, intensity: 105
           },
           tokens: [
@@ -1139,7 +1139,7 @@
           timeLimit: 0
         },
 
-        // LEVEL 7 â€“ Advanced Relay Trenches
+        // LEVEL 7 – Advanced Relay Trenches
         {
           id: 7,
           title: "Advanced Relay Trenches",
@@ -1173,7 +1173,7 @@
           wind: {
             enabled: true,
             unpredictable: true,
-            directions: [{ dx: 0, dy: -1, label: "NORTH â†‘" }, { dx: 0, dy: 1, label: "SOUTH â†“" }],
+            directions: [{ dx: 0, dy: -1, label: "NORTH ↑" }, { dx: 0, dy: 1, label: "SOUTH ↓" }],
             calmSec: 4.0, warnSec: 1.7, gustSec: 2.3, intensity: 118
           },
           tokens: [
@@ -1185,7 +1185,7 @@
           timeLimit: 0
         },
 
-        // LEVEL 8 â€“ High Voltage Challenge
+        // LEVEL 8 – High Voltage Challenge
         {
           id: 8,
           title: "High Voltage Challenge",
@@ -1214,7 +1214,7 @@
           ],
           wind: {
             enabled: true,
-            directions: [{ dx: 0, dy: 1, label: "SOUTH â†“" }],
+            directions: [{ dx: 0, dy: 1, label: "SOUTH ↓" }],
             calmSec: 3.8, warnSec: 1.6, gustSec: 2.3, intensity: 122
           },
           tokens: [
@@ -1225,7 +1225,7 @@
           timeLimit: 0
         },
 
-        // LEVEL 9 â€“ Extreme Collimator Challenge
+        // LEVEL 9 – Extreme Collimator Challenge
         {
           id: 9,
           title: "Extreme Collimator Challenge",
@@ -1256,7 +1256,7 @@
           ],
           wind: {
             enabled: true,
-            directions: [{ dx: 0, dy: -1, label: "NORTH â†‘" }, { dx: 0, dy: 1, label: "SOUTH â†“" }],
+            directions: [{ dx: 0, dy: -1, label: "NORTH ↑" }, { dx: 0, dy: 1, label: "SOUTH ↓" }],
             calmSec: 3.4, warnSec: 1.6, gustSec: 2.4, intensity: 132
           },
           tokens: [
@@ -1268,7 +1268,7 @@
           timeLimit: 95
         },
 
-        // LEVEL 10 â€“ Ultimate Substation Finale
+        // LEVEL 10 – Ultimate Substation Finale
         {
           id: 10,
           title: "Ultimate Substation Finale",
@@ -1307,7 +1307,7 @@
           ],
           wind: {
             enabled: true,
-            directions: [{ dx: 0, dy: -1, label: "NORTH â†‘" }, { dx: 0, dy: 1, label: "SOUTH â†“" }],
+            directions: [{ dx: 0, dy: -1, label: "NORTH ↑" }, { dx: 0, dy: 1, label: "SOUTH ↓" }],
             calmSec: 3.3, warnSec: 1.5, gustSec: 2.5, intensity: 135
           },
           tokens: [
@@ -1556,7 +1556,7 @@
       if (this.mode === "playing") {
         this.mode = "paused";
         document.getElementById("pause-title").textContent =
-          `PAUSED â€” LEVEL ${this.state.def.id}`;
+          `PAUSED — LEVEL ${this.state.def.id}`;
         document.getElementById("pause-objective").textContent = this.state.def.desc;
         this.showScreen("pause");
       } else if (this.mode === "paused") {
@@ -1811,7 +1811,7 @@
     updateHUD() {
       if (!this.state) return;
       const s = this.state;
-      this.dom.hudLevelText.textContent = `LEVEL ${s.def.id} / 10 â€” ${s.def.title}`;
+      this.dom.hudLevelText.textContent = `LEVEL ${s.def.id} / 10 — ${s.def.title}`;
 
       const hp = Math.round(s.player.health);
       this.dom.hudHealthBar.style.width = `${hp}%`;
@@ -1983,7 +1983,7 @@
         ctx.font = "bold 12px Consolas, monospace";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("Press SPACEBAR to fire beam â€¢ Hold W to focus parallel rays", CANVAS_W / 2, CANVAS_H - 49);
+        ctx.fillText("Press SPACEBAR to fire beam • Hold W to focus parallel rays", CANVAS_W / 2, CANVAS_H - 49);
       }
 
       // Victory Fireworks
@@ -2015,6 +2015,130 @@
       };
     }
 
+    bindEvents() {
+      window.addEventListener("keydown", e => {
+        this.input.keys[e.code] = true;
+        if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Tab"].includes(e.code)) {
+          e.preventDefault();
+        }
 
+        if (e.code === "Space" && this.mode === "playing") {
+          this.beamActive = !this.beamActive;
+          this.sound.beamActivate(this.beamActive);
+          this.updateHUD();
+        } else if (e.code === "KeyR" && this.state && this.mode !== "menu" && this.mode !== "levels") {
+          this.startLevel(this.currentLevelIdx);
+        } else if (e.code === "KeyP" && (this.mode === "playing" || this.mode === "paused")) {
+          this.togglePause();
+        } else if (e.code === "Escape") {
+          this.goToMainMenu();
+        } else if (this.mode === "playing" && this.state && this.state.collimators.length > 1) {
+          if (e.code === "Tab") {
+            this.selectedCollimatorIdx = (this.selectedCollimatorIdx + 1) % this.state.collimators.length;
+            this.renderBeamSelector();
+          } else if (e.code === "Digit1") {
+            this.selectedCollimatorIdx = 0;
+            this.renderBeamSelector();
+          } else if (e.code === "Digit2" && this.state.collimators.length >= 2) {
+            this.selectedCollimatorIdx = 1;
+            this.renderBeamSelector();
+          } else if (e.code === "Digit3" && this.state.collimators.length >= 3) {
+            this.selectedCollimatorIdx = 2;
+            this.renderBeamSelector();
+          }
+        }
+      });
+
+      window.addEventListener("keyup", e => {
+        this.input.keys[e.code] = false;
+      });
+
+      this.canvas.addEventListener("mousedown", e => {
+        if (this.mode !== "playing" || !this.state) return;
+        this.sound.ensure();
+        const pt = this.getCanvasPoint(e);
+        this.input.mouseX = pt.x;
+        this.input.mouseY = pt.y;
+        this.input.dragging = true;
+
+        // If user clicks near a specific collimator, select it
+        for (let i = 0; i < this.state.collimators.length; i++) {
+          const c = this.state.collimators[i];
+          if (Math.hypot(pt.x - c.x, pt.y - c.y) <= 34) {
+            this.selectedCollimatorIdx = i;
+            this.renderBeamSelector();
+            break;
+          }
+        }
+      });
+
+      window.addEventListener("mousemove", e => {
+        if (!this.input.dragging) return;
+        const pt = this.getCanvasPoint(e);
+        this.input.mouseX = pt.x;
+        this.input.mouseY = pt.y;
+      });
+
+      window.addEventListener("mouseup", () => {
+        this.input.dragging = false;
+      });
+
+      // UI Buttons
+      document.getElementById("btn-start-game").addEventListener("click", () => {
+        const nextIdx = Math.min(9, this.levelMgr.progress.unlocked - 1);
+        this.startLevel(nextIdx);
+      });
+      document.getElementById("btn-open-levels").addEventListener("click", () => {
+        this.mode = "levels";
+        this.showScreen("levels");
+      });
+      document.getElementById("btn-levels-back").addEventListener("click", () => this.goToMainMenu());
+
+      const toggleSnd = () => {
+        this.sound.toggle();
+        this.syncSoundButtons();
+      };
+      this.dom.btnHudSound.addEventListener("click", toggleSnd);
+      this.dom.btnMenuSound.addEventListener("click", toggleSnd);
+
+      document.getElementById("btn-hud-pause").addEventListener("click", () => this.togglePause());
+      document.getElementById("btn-hud-restart").addEventListener("click", () => {
+        if (this.state) this.startLevel(this.currentLevelIdx);
+      });
+      document.getElementById("btn-hud-menu").addEventListener("click", () => this.goToMainMenu());
+
+      document.getElementById("btn-resume").addEventListener("click", () => this.togglePause());
+      document.getElementById("btn-pause-restart").addEventListener("click", () => this.startLevel(this.currentLevelIdx));
+      document.getElementById("btn-pause-levels").addEventListener("click", () => {
+        this.mode = "levels";
+        this.showScreen("levels");
+      });
+      document.getElementById("btn-pause-menu").addEventListener("click", () => this.goToMainMenu());
+
+      this.dom.btnNextLevel.addEventListener("click", () => {
+        if (this.currentLevelIdx + 1 < this.levelMgr.levels.length) {
+          this.startLevel(this.currentLevelIdx + 1);
+        }
+      });
+      document.getElementById("btn-complete-replay").addEventListener("click", () => this.startLevel(this.currentLevelIdx));
+      document.getElementById("btn-complete-levels").addEventListener("click", () => {
+        this.mode = "levels";
+        this.showScreen("levels");
+      });
+
+      document.getElementById("btn-retry").addEventListener("click", () => this.startLevel(this.currentLevelIdx));
+      document.getElementById("btn-gameover-menu").addEventListener("click", () => this.goToMainMenu());
+
+      document.getElementById("btn-victory-levels").addEventListener("click", () => {
+        this.mode = "levels";
+        this.showScreen("levels");
+      });
+      document.getElementById("btn-victory-replay").addEventListener("click", () => this.startLevel(9));
+      document.getElementById("btn-victory-menu").addEventListener("click", () => this.goToMainMenu());
+    }
   }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    window.gameManager = new GameManager();
+  });
 })();
