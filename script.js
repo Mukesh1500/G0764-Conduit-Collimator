@@ -1888,6 +1888,133 @@
       }
     }
 
+    render() {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+
+      // Futuristic substation background grid
+      ctx.fillStyle = "#040812";
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      ctx.strokeStyle = "rgba(30, 58, 95, 0.35)";
+      ctx.lineWidth = 1;
+      for (let x = BORDER; x <= CANVAS_W - BORDER; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, BORDER);
+        ctx.lineTo(x, CANVAS_H - BORDER);
+        ctx.stroke();
+      }
+      for (let y = BORDER; y <= CANVAS_H - BORDER; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(BORDER, y);
+        ctx.lineTo(CANVAS_W - BORDER, y);
+        ctx.stroke();
+      }
+
+      if (!this.state) {
+        ctx.restore();
+        return;
+      }
+
+      const s = this.state;
+      if (s.shake > 0) {
+        ctx.translate((Math.random() - 0.5) * s.shake, (Math.random() - 0.5) * s.shake);
+      }
+
+      // Abyss Zones (Unguarded Ledges)
+      for (const az of s.abyssZones) {
+        ctx.fillStyle = "#020307";
+        ctx.fillRect(az.x, az.y, az.w, az.h);
+        ctx.save();
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([12, 8]);
+        ctx.strokeRect(az.x + 1, az.y + 1, az.w - 2, az.h - 2);
+        ctx.restore();
+        ctx.fillStyle = "rgba(250, 204, 21, 0.55)";
+        ctx.font = "bold 11px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(az.label || "UNGUARDED LEDGE", az.x + az.w * 0.5, az.y + az.h * 0.5);
+      }
+
+      // Obstacles & Conduit Walls
+      for (const ob of s.obstacles) ob.draw(ctx);
+
+      // Target Apertures
+      for (const ap of s.apertures) ap.draw(ctx, s.elapsed);
+
+      // Tokens
+      for (const tok of s.tokens) tok.draw(ctx, s.elapsed);
+
+      // Electrical Surges
+      for (const sg of s.surges) sg.draw(ctx);
+
+      // Plasma Beams
+      for (const b of s.beams) b.draw(ctx, s.elapsed);
+
+      // Player Vehicle & Collimators
+      s.player.draw(ctx);
+      s.collimators.forEach((c, idx) => {
+        c.draw(ctx, idx === this.selectedCollimatorIdx, this.beamActive, s.beams[idx].aligned);
+      });
+
+      // Wind particles
+      s.wind.draw(ctx);
+
+      // General particles
+      for (const pt of s.particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Level 1 prompt if beam not yet fired
+      if (s.def.id === 1 && !this.beamActive && this.mode === "playing") {
+        ctx.fillStyle = "rgba(3, 7, 18, 0.82)";
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(CANVAS_W / 2 - 220, CANVAS_H - 64, 440, 30);
+        ctx.strokeRect(CANVAS_W / 2 - 220, CANVAS_H - 64, 440, 30);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 12px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Press SPACEBAR to fire beam â€¢ Hold W to focus parallel rays", CANVAS_W / 2, CANVAS_H - 49);
+      }
+
+      // Victory Fireworks
+      for (const fw of this.victoryFireworks) {
+        ctx.globalAlpha = Math.max(0, fw.life / fw.maxLife);
+        ctx.fillStyle = fw.color;
+        ctx.beginPath();
+        ctx.arc(fw.x, fw.y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+    }
+
+    loop(now) {
+      const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+      this.lastTime = now;
+      this.update(dt);
+      this.render();
+      requestAnimationFrame(t => this.loop(t));
+    }
+
+    getCanvasPoint(e) {
+      const rect = this.canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * CANVAS_W,
+        y: ((e.clientY - rect.top) / rect.height) * CANVAS_H
+      };
+    }
+
 
   }
 })();
