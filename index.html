@@ -83,6 +83,53 @@
         <div id="toast-desc"></div>
       </div>
 
+      <!-- MAIN MENU OVERLAY -->
+      <div id="screen-menu" class="overlay">
+        <div class="panel panel-wide">
+          <div class="kicker">SUBSTATION RELAY TRENCHES // VEHICLE &amp; BEAM PUZZLE</div>
+          <h1 class="main-title">G0764: CONDUIT COLLIMATOR</h1>
+          <p class="lead-text">
+            Navigate futuristic substation relay trenches with your narrow-driven <strong>Plasma-Conduit Collimator</strong>.
+            Align parallel particle rays into designated <strong>Target Apertures</strong> while avoiding
+            <strong>Electrical Voltage Surges</strong>, protecting lightweight <strong>Energy Tokens</strong> from
+            <strong>Wind Gusts</strong> on unguarded ledges, and conquering all <strong>10 Progressive Levels</strong>.
+          </p>
+
+          <div class="controls-card">
+            <div class="controls-heading">CONTROLS &amp; SYSTEM INPUTS</div>
+            <div class="controls-grid">
+              <div class="ctrl"><kbd>â†</kbd> <kbd>â†’</kbd><span>Move Vehicle / Collimator Horizontally</span></div>
+              <div class="ctrl"><kbd>â†‘</kbd> <kbd>â†“</kbd><span>Adjust Vertical Positioning</span></div>
+              <div class="ctrl"><kbd>A</kbd> / <kbd>D</kbd><span>Rotate Collimator Angle</span></div>
+              <div class="ctrl"><kbd>W</kbd> / <kbd>S</kbd><span>Fine-Tune Beam Alignment &amp; Width</span></div>
+              <div class="ctrl"><kbd>Spacebar</kbd><span>Activate / Release Plasma Beam</span></div>
+              <div class="ctrl"><kbd>Mouse Drag</kbd><span>Click &amp; Drag Collimator Controls</span></div>
+              <div class="ctrl"><kbd>1</kbd>-<kbd>3</kbd> / <kbd>Tab</kbd><span>Switch Collimators (Multi-Beam Lvls)</span></div>
+              <div class="ctrl"><kbd>R</kbd> / <kbd>P</kbd> / <kbd>Esc</kbd><span>Restart / Pause / Main Menu</span></div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-start-game">START GAME</button>
+            <button class="btn btn-secondary" id="btn-open-levels">LEVEL SELECTION (1â€“10)</button>
+            <button class="btn btn-secondary" id="btn-menu-sound">SOUND: ON</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEVEL SELECTION OVERLAY -->
+      <div id="screen-levels" class="overlay hidden">
+        <div class="panel panel-wide">
+          <div class="kicker">PROGRESSION MATRIX // SAVED LOCALLY</div>
+          <h2 class="panel-title">SELECT SUBSTATION LEVEL (1â€“10)</h2>
+          <p class="sub-note">Complete each level to unlock the next sector. Unlocked levels remain playable anytime.</p>
+          <div id="level-grid" class="level-grid"></div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btn-levels-back">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
 
     </main>
   </div>
