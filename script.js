@@ -856,5 +856,91 @@
     }
   }
 
+  class EnergyToken {
+    constructor(cfg) {
+      this.x = cfg.x;
+      this.y = cfg.y;
+      this.vx = 0;
+      this.vy = 0;
+      this.radius = 12;
+      this.lightweight = cfg.lightweight !== false;
+      this.critical = Boolean(cfg.critical);
+      this.collected = false;
+      this.fallen = false;
+      this.fallingAnim = 0;
+    }
+
+    update(dt, windSystem, obstacles, abyssZones, player) {
+      if (this.collected) return "collected";
+      if (this.fallen) {
+        this.fallingAnim += dt;
+        return "fallen";
+      }
+
+      if (this.lightweight && windSystem.active) {
+        this.vx += windSystem.dx * windSystem.intensity * dt;
+        this.vy += windSystem.dy * windSystem.intensity * dt;
+      }
+
+      const damp = Math.exp(-3.6 * dt);
+      this.vx *= damp;
+      this.vy *= damp;
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+
+      for (const ob of obstacles) {
+        circleRectCollide(this, ob);
+      }
+
+      // Check player collection / rescue
+      const dist = Math.hypot(this.x - player.x, this.y - player.y);
+      if (dist <= this.radius + player.radius + 4) {
+        this.collected = true;
+        return "just_collected";
+      }
+
+      // Check unguarded ledge fall
+      for (const az of abyssZones) {
+        if (this.x >= az.x && this.x <= az.x + az.w && this.y >= az.y && this.y <= az.y + az.h) {
+          this.fallen = true;
+          return "just_fallen";
+        }
+      }
+
+      return "ok";
+    }
+
+    draw(ctx, elapsed) {
+      if (this.collected) return;
+      ctx.save();
+      const bob = Math.sin(elapsed * 4 + this.x * 0.05) * 2.5;
+      ctx.translate(this.x, this.y + bob);
+
+      if (this.fallen) {
+        const scale = Math.max(0, 1 - this.fallingAnim * 2);
+        ctx.scale(scale, scale);
+        ctx.globalAlpha = scale;
+      }
+
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius + 3, 0, Math.PI * 2);
+      ctx.strokeStyle = this.critical ? "rgba(250, 204, 21, 0.8)" : "rgba(34, 211, 238, 0.65)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius - 1, 0, Math.PI * 2);
+      ctx.fillStyle = this.critical ? "#facc15" : "#22d3ee";
+      ctx.fill();
+
+      ctx.fillStyle = "#030712";
+      ctx.font = "bold 10px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(this.critical ? "!" : "E", 0, 0.5);
+      ctx.restore();
+    }
+  }
+
 
 })();
