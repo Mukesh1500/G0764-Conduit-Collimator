@@ -190,5 +190,92 @@
     return t2 >= 0 ? t2 : null;
   }
 
+  // =========================================================================
+  // Core Game Entity Classes
+  // =========================================================================
+  class Obstacle {
+    constructor(cfg) {
+      this.baseX = cfg.x;
+      this.baseY = cfg.y;
+      this.x = cfg.x;
+      this.y = cfg.y;
+      this.w = cfg.w;
+      this.h = cfg.h;
+      this.kind = cfg.kind || "wall"; // 'wall' | 'conduit' | 'moving' | 'slit'
+      this.moveAxis = cfg.moveAxis || null;
+      this.moveRange = cfg.moveRange || 0;
+      this.moveSpeed = cfg.moveSpeed || 0;
+      this.phase = cfg.phase || 0;
+      this.orientation = cfg.orientation || "vertical";
+    }
+
+    update(elapsed) {
+      if (this.moveAxis && this.moveRange) {
+        const offset = (Math.sin(elapsed * this.moveSpeed + this.phase) * 0.5 + 0.5) * this.moveRange;
+        if (this.moveAxis === "x") this.x = this.baseX + offset;
+        if (this.moveAxis === "y") this.y = this.baseY + offset;
+      }
+    }
+
+    draw(ctx) {
+      if (this.kind === "slit") {
+        // Glowing plasma-conduit collimator gate gap (blocks vehicle chassis, admits parallel rays)
+        ctx.save();
+        ctx.fillStyle = "rgba(14, 165, 233, 0.14)";
+        ctx.fillRect(this.x, this.y, this.w, this.h);
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 2;
+        if (this.orientation === "vertical") {
+          ctx.beginPath();
+          ctx.moveTo(this.x, this.y);
+          ctx.lineTo(this.x + this.w, this.y);
+          ctx.moveTo(this.x, this.y + this.h);
+          ctx.lineTo(this.x + this.w, this.y + this.h);
+          ctx.stroke();
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(this.x + this.w * 0.5, this.y);
+          ctx.lineTo(this.x + this.w * 0.5, this.y + this.h);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(this.x, this.y);
+          ctx.lineTo(this.x, this.y + this.h);
+          ctx.moveTo(this.x + this.w, this.y);
+          ctx.lineTo(this.x + this.w, this.y + this.h);
+          ctx.stroke();
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(this.x, this.y + this.h * 0.5);
+          ctx.lineTo(this.x + this.w, this.y + this.h * 0.5);
+          ctx.stroke();
+        }
+        ctx.restore();
+        return;
+      }
+
+      if (this.kind === "moving") {
+        ctx.save();
+        ctx.fillStyle = "#1e1b4b";
+        ctx.fillRect(this.x, this.y, this.w, this.h);
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(this.x + 1, this.y + 1, this.w - 2, this.h - 2);
+        // Hazard stripes on moving obstacle
+        ctx.fillStyle = "rgba(250, 204, 21, 0.25)";
+        ctx.fillRect(this.x + 4, this.y + 4, Math.max(2, this.w - 8), Math.max(2, this.h - 8));
+        ctx.restore();
+        return;
+      }
+
+      // Standard substation wall / conduit pipe casing
+      ctx.fillStyle = this.kind === "conduit" ? "#0f2038" : "#111b2e";
+      ctx.fillRect(this.x, this.y, this.w, this.h);
+      ctx.strokeStyle = this.kind === "conduit" ? "#0ea5e9" : "#283e63";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(this.x + 0.5, this.y + 0.5, this.w - 1, this.h - 1);
+    }
+  }
+
 
 })();
