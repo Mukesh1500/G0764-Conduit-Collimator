@@ -361,5 +361,103 @@
     }
   }
 
+  class Player {
+    constructor(x, y) {
+      this.x = x;
+      this.y = y;
+      this.vx = 0;
+      this.vy = 0;
+      this.radius = 18;
+      this.chassisAngle = 0;
+      this.health = 100;
+      this.maxHealth = 100;
+      this.invulnTimer = 0;
+    }
+
+    update(dt, input, obstacles, abyssZones, windSystem, collimator) {
+      if (this.invulnTimer > 0) this.invulnTimer = Math.max(0, this.invulnTimer - dt);
+
+      let mx = 0;
+      let my = 0;
+      if (input.keys["ArrowLeft"]) mx -= 1;
+      if (input.keys["ArrowRight"]) mx += 1;
+      if (input.keys["ArrowUp"]) my -= 1;
+      if (input.keys["ArrowDown"]) my += 1;
+
+      if (mx !== 0 || my !== 0) {
+        const len = Math.hypot(mx, my);
+        mx /= len;
+        my /= len;
+        this.vx += mx * 1380 * dt;
+        this.vy += my * 1380 * dt;
+        const targetAng = Math.atan2(my, mx);
+        const diff = normalizeAngle(targetAng - this.chassisAngle);
+        this.chassisAngle += diff * Math.min(1, dt * 11);
+      }
+
+      // Subtle wind push on vehicle during strong gusts
+      if (windSystem.active) {
+        this.vx += windSystem.dx * windSystem.intensity * 0.16 * dt;
+        this.vy += windSystem.dy * windSystem.intensity * 0.16 * dt;
+      }
+
+      const damp = Math.exp(-6.5 * dt);
+      this.vx *= damp;
+      this.vy *= damp;
+      const spd = Math.hypot(this.vx, this.vy);
+      if (spd > 245) {
+        this.vx = (this.vx / spd) * 245;
+        this.vy = (this.vy / spd) * 245;
+      }
+
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+
+      for (const ob of obstacles) {
+        circleRectCollide(this, ob);
+      }
+      for (const az of abyssZones) {
+        circleRectCollide(this, az);
+      }
+
+      this.x = clamp(this.x, BORDER + this.radius, CANVAS_W - BORDER - this.radius);
+      this.y = clamp(this.y, BORDER + this.radius, CANVAS_H - BORDER - this.radius);
+
+      if (collimator && collimator.isPlayerMounted) {
+        collimator.x = this.x;
+        collimator.y = this.y;
+      }
+    }
+
+    takeDamage(amount) {
+      if (this.invulnTimer > 0) return false;
+      this.health = Math.max(0, this.health - amount);
+      this.invulnTimer = 1.1;
+      return true;
+    }
+
+    draw(ctx) {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 16) % 2 === 0) {
+        ctx.globalAlpha = 0.45;
+      }
+      ctx.rotate(this.chassisAngle);
+      // Narrow-driven vehicle treads
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(-16, -15, 32, 6);
+      ctx.fillRect(-16, 9, 32, 6);
+      // Armored chassis
+      ctx.fillStyle = "#091324";
+      ctx.strokeStyle = "#0ea5e9";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-15, -10, 30, 20, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
 
 })();
