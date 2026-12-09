@@ -1139,6 +1139,92 @@
           timeLimit: 0
         },
 
+        // LEVEL 7 â€“ Advanced Relay Trenches
+        {
+          id: 7,
+          title: "Advanced Relay Trenches",
+          desc: "Dodge moving obstacles & unpredictable wind intervals while protecting tokens on dual ledges and aligning 2 beams.",
+          playerSpawn: { x: 150, y: 220 },
+          collimators: [
+            { playerMounted: true, angle: 0, focus: 0.65 },
+            { playerMounted: false, x: 220, y: 430, minX: 120, maxX: 460, minY: 340, maxY: 510, angle: 0.1, focus: 0.65 }
+          ],
+          obstacles: [
+            { x: 670, y: 24, w: 28, h: 146, kind: "conduit" },
+            { x: 670, y: 210, w: 28, h: 200, kind: "conduit" },
+            { x: 670, y: 450, w: 28, h: 166, kind: "conduit" },
+            { x: 670, y: 170, w: 28, h: 40, kind: "slit", orientation: "vertical" },
+            { x: 670, y: 410, w: 28, h: 40, kind: "slit", orientation: "vertical" },
+            // Moving obstacle shuttle
+            { x: 430, y: 130, w: 34, h: 90, kind: "moving", moveAxis: "y", moveRange: 260, moveSpeed: 1.5, phase: 0 }
+          ],
+          abyssZones: [
+            { x: 240, y: 24, w: 380, h: 66, label: "NORTH DROP" },
+            { x: 240, y: 550, w: 380, h: 66, label: "SOUTH DROP" }
+          ],
+          apertures: [
+            { x: 1055, y: 190, dirAngle: Math.PI, radius: 24 },
+            { x: 1055, y: 430, dirAngle: Math.PI, radius: 24 }
+          ],
+          surges: [
+            { x1: 830, y1: 100, x2: 830, y2: 300, cycleSec: 3.2, activeSec: 1.5, phaseOffset: 0 },
+            { x1: 830, y1: 340, x2: 830, y2: 540, cycleSec: 3.2, activeSec: 1.5, phaseOffset: 1.6 }
+          ],
+          wind: {
+            enabled: true,
+            unpredictable: true,
+            directions: [{ dx: 0, dy: -1, label: "NORTH â†‘" }, { dx: 0, dy: 1, label: "SOUTH â†“" }],
+            calmSec: 4.0, warnSec: 1.7, gustSec: 2.3, intensity: 118
+          },
+          tokens: [
+            { x: 320, y: 145, critical: true, lightweight: true },
+            { x: 540, y: 145, critical: true, lightweight: true },
+            { x: 350, y: 495, critical: true, lightweight: true },
+            { x: 540, y: 495, critical: true, lightweight: true }
+          ],
+          timeLimit: 0
+        },
+
+        // LEVEL 8 â€“ High Voltage Challenge
+        {
+          id: 8,
+          title: "High Voltage Challenge",
+          desc: "Rapid voltage surges, moving target apertures, and narrow alignment tolerances! Focus beams tightly with W.",
+          playerSpawn: { x: 150, y: 190 },
+          collimators: [
+            { playerMounted: true, angle: 0, focus: 0.6 },
+            { playerMounted: false, x: 210, y: 445, minX: 120, maxX: 460, minY: 350, maxY: 530, angle: 0, focus: 0.6 }
+          ],
+          obstacles: [
+            { x: 470, y: 270, w: 180, h: 28, kind: "conduit" },
+            { x: 750, y: 120, w: 28, h: 120, kind: "moving", moveAxis: "y", moveRange: 250, moveSpeed: 1.6, phase: 1.2 }
+          ],
+          abyssZones: [
+            { x: 210, y: 546, w: 500, h: 70, label: "SOUTH DROP" }
+          ],
+          apertures: [
+            { x: 1055, y: 190, dirAngle: Math.PI, radius: 21, toleranceDot: -0.92, minFocus: 0.90, moveAxis: "y", moveRange: 75, moveSpeed: 1.3 },
+            { x: 1055, y: 445, dirAngle: Math.PI, radius: 21, toleranceDot: -0.92, minFocus: 0.90, moveAxis: "y", moveRange: 75, moveSpeed: 1.3, phase: 2.0 }
+          ],
+          surges: [
+            { x1: 350, y1: 60, x2: 350, y2: 260, cycleSec: 2.5, activeSec: 1.3, phaseOffset: 0 },
+            { x1: 580, y1: 60, x2: 580, y2: 260, cycleSec: 2.5, activeSec: 1.3, phaseOffset: 1.2 },
+            { x1: 580, y1: 310, x2: 580, y2: 520, cycleSec: 2.5, activeSec: 1.3, phaseOffset: 0.6 },
+            { x1: 910, y1: 80, x2: 910, y2: 560, cycleSec: 2.8, activeSec: 1.25, phaseOffset: 1.5 }
+          ],
+          wind: {
+            enabled: true,
+            directions: [{ dx: 0, dy: 1, label: "SOUTH â†“" }],
+            calmSec: 3.8, warnSec: 1.6, gustSec: 2.3, intensity: 122
+          },
+          tokens: [
+            { x: 290, y: 480, critical: true, lightweight: true },
+            { x: 470, y: 480, critical: true, lightweight: true },
+            { x: 640, y: 480, critical: true, lightweight: true }
+          ],
+          timeLimit: 0
+        },
+
 
       }
     }
