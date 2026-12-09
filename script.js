@@ -1029,6 +1029,116 @@
           timeLimit: 0
         },
 
+        // LEVEL 4 â€“ Multiple Conduits
+        {
+          id: 4,
+          title: "Multiple Conduits",
+          desc: "Thread parallel rays through TWO sequential plasma-conduit sections while guarding the west ledge.",
+          playerSpawn: { x: 250, y: 320 },
+          collimators: [{ playerMounted: true, angle: 0, focus: 0.65 }],
+          obstacles: [
+            { x: 460, y: 24, w: 28, h: 274, kind: "conduit" },
+            { x: 460, y: 340, w: 28, h: 276, kind: "conduit" },
+            { x: 460, y: 298, w: 28, h: 42, kind: "slit", orientation: "vertical" },
+            { x: 760, y: 24, w: 28, h: 274, kind: "conduit" },
+            { x: 760, y: 340, w: 28, h: 276, kind: "conduit" },
+            { x: 760, y: 298, w: 28, h: 42, kind: "slit", orientation: "vertical" }
+          ],
+          abyssZones: [
+            { x: 24, y: 110, w: 86, h: 420, label: "WEST LEDGE" }
+          ],
+          apertures: [{ x: 1055, y: 319, dirAngle: Math.PI, radius: 25 }],
+          surges: [
+            { x1: 360, y1: 110, x2: 360, y2: 530, cycleSec: 4.0, activeSec: 1.4, phaseOffset: 0 },
+            { x1: 615, y1: 150, x2: 615, y2: 340, cycleSec: 3.4, activeSec: 1.6, phaseOffset: 1.4, moveAxis: "y", moveRange: 140, moveSpeed: 1.4 }
+          ],
+          wind: {
+            enabled: true,
+            directions: [{ dx: -1, dy: 0, label: "WEST â†" }],
+            calmSec: 4.8, warnSec: 1.9, gustSec: 2.3, intensity: 102
+          },
+          tokens: [
+            { x: 190, y: 185, critical: true, lightweight: true },
+            { x: 190, y: 455, critical: true, lightweight: true },
+            { x: 320, y: 540, critical: false, lightweight: false }
+          ],
+          timeLimit: 0
+        },
+
+        // LEVEL 5 â€“ Moving Target Apertures
+        {
+          id: 5,
+          title: "Moving Target Apertures",
+          desc: "Track the oscillating Target Aperture while stronger NORTH gusts push tokens toward the north ledge.",
+          playerSpawn: { x: 150, y: 340 },
+          collimators: [{ playerMounted: true, angle: 0, focus: 0.7 }],
+          obstacles: [
+            { x: 640, y: 24, w: 28, h: 120, kind: "conduit" },
+            { x: 640, y: 500, w: 28, h: 116, kind: "conduit" }
+          ],
+          abyssZones: [
+            { x: 230, y: 24, w: 600, h: 74, label: "NORTH DROP-OFF" }
+          ],
+          apertures: [
+            { x: 1055, y: 320, dirAngle: Math.PI, radius: 25, moveAxis: "y", moveRange: 145, moveSpeed: 1.15 }
+          ],
+          surges: [
+            { x1: 420, y1: 140, x2: 420, y2: 520, cycleSec: 3.8, activeSec: 1.4, phaseOffset: 0.5 },
+            { x1: 840, y1: 120, x2: 840, y2: 520, cycleSec: 3.8, activeSec: 1.4, phaseOffset: 2.2 }
+          ],
+          wind: {
+            enabled: true,
+            directions: [{ dx: 0, dy: -1, label: "NORTH â†‘" }],
+            calmSec: 4.4, warnSec: 1.8, gustSec: 2.4, intensity: 115
+          },
+          tokens: [
+            { x: 320, y: 165, critical: true, lightweight: true },
+            { x: 540, y: 165, critical: true, lightweight: true },
+            { x: 740, y: 165, critical: true, lightweight: true },
+            { x: 500, y: 540, critical: false, lightweight: false }
+          ],
+          timeLimit: 0
+        },
+
+        // LEVEL 6 â€“ Dual Beam Challenge
+        {
+          id: 6,
+          title: "Dual Beam Challenge",
+          desc: "Two separate Plasma Beams (C1 & C2)! Press 1/2 or Tab or click collimators to align BOTH into their Target Apertures.",
+          playerSpawn: { x: 160, y: 180 },
+          collimators: [
+            { playerMounted: true, angle: 0, focus: 0.65 },
+            { playerMounted: false, x: 200, y: 465, minX: 120, maxX: 460, minY: 360, maxY: 560, angle: -0.15, focus: 0.65 }
+          ],
+          obstacles: [
+            { x: 640, y: 24, w: 28, h: 136, kind: "conduit" },
+            { x: 640, y: 200, w: 28, h: 245, kind: "conduit" },
+            { x: 640, y: 485, w: 28, h: 131, kind: "conduit" },
+            { x: 640, y: 160, w: 28, h: 40, kind: "slit", orientation: "vertical" },
+            { x: 640, y: 445, w: 28, h: 40, kind: "slit", orientation: "vertical" }
+          ],
+          abyssZones: [],
+          apertures: [
+            { x: 1055, y: 180, dirAngle: Math.PI, radius: 24 },
+            { x: 1055, y: 465, dirAngle: Math.PI, radius: 24 }
+          ],
+          surges: [
+            { x1: 430, y1: 70, x2: 430, y2: 300, cycleSec: 3.4, activeSec: 1.5, phaseOffset: 0 },
+            { x1: 430, y1: 340, x2: 430, y2: 570, cycleSec: 3.4, activeSec: 1.5, phaseOffset: 1.7 },
+            { x1: 860, y1: 100, x2: 860, y2: 540, cycleSec: 3.8, activeSec: 1.4, phaseOffset: 0.9 }
+          ],
+          wind: {
+            enabled: true,
+            directions: [{ dx: 0, dy: 1, label: "SOUTH â†“" }],
+            calmSec: 4.5, warnSec: 1.8, gustSec: 2.2, intensity: 105
+          },
+          tokens: [
+            { x: 330, y: 180, critical: false, lightweight: false },
+            { x: 530, y: 310, critical: false, lightweight: false }
+          ],
+          timeLimit: 0
+        },
+
 
       }
     }
