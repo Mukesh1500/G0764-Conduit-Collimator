@@ -165,3 +165,108 @@ html, body {
   border-color: var(--cyan);
 }
 
+/* Stage Container */
+#stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #02050b;
+  border: 1px solid var(--border-dim);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+#game-canvas {
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1160 / 640;
+  width: auto;
+  height: auto;
+  display: block;
+  cursor: crosshair;
+  box-shadow: 0 0 36px rgba(0, 0, 0, 0.8);
+}
+
+/* Multi-Beam Selector Strip */
+#beam-selector-bar {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(6, 12, 24, 0.9);
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  border-radius: 7px;
+  padding: 5px 12px;
+  z-index: 6;
+}
+
+.bs-label {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.bs-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+#beam-selector-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.bs-btn {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px solid #334e7a;
+  background: #101d33;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.bs-btn.active {
+  background: var(--cyan);
+  color: #02121d;
+  border-color: #a5f3fc;
+}
+
+/* Level Toast */
+#level-toast {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(6, 12, 24, 0.92);
+  border: 1px solid rgba(34, 211, 238, 0.5);
+  border-radius: 8px;
+  padding: 8px 18px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 6;
+  transition: opacity 0.3s ease;
+}
+
+#toast-title {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--cyan);
+}
+
+#toast-desc {
+  font-size: 12px;
+  color: #e2e8f0;
+  margin-top: 2px;
+}
+
