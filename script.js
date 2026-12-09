@@ -1360,5 +1360,122 @@
     }
   }
 
+  // =========================================================================
+  // GameManager (Main Controller, Loop, Inputs, HUD, Rendering)
+  // =========================================================================
+  class GameManager {
+    constructor() {
+      this.canvas = document.getElementById("game-canvas");
+      this.ctx = this.canvas.getContext("2d");
+      this.sound = new SoundFX();
+      this.levelMgr = new LevelManager();
 
+      this.mode = "menu"; // 'menu' | 'levels' | 'playing' | 'paused' | 'complete' | 'gameover' | 'victory'
+      this.currentLevelIdx = 0;
+      this.selectedCollimatorIdx = 0;
+      this.beamActive = false;
+
+      this.input = {
+        keys: {},
+        dragging: false,
+        mouseX: CANVAS_W / 2,
+        mouseY: CANVAS_H / 2
+      };
+
+      this.state = null;
+      this.toastTimer = 0;
+      this.victoryFireworks = [];
+      this.lastTime = performance.now();
+
+      this.cacheDOM();
+      this.bindEvents();
+      this.syncSoundButtons();
+      requestAnimationFrame(t => this.loop(t));
+    }
+
+    cacheDOM() {
+      this.dom = {
+        hudLevelText: document.getElementById("hud-level-text"),
+        hudHealthBar: document.getElementById("hud-health-bar"),
+        hudHealthText: document.getElementById("hud-health-text"),
+        hudTokens: document.getElementById("hud-tokens"),
+        hudTargets: document.getElementById("hud-targets"),
+        hudAlignment: document.getElementById("hud-alignment"),
+        hudSurge: document.getElementById("hud-surge"),
+        hudWind: document.getElementById("hud-wind"),
+        hudTimerLabel: document.getElementById("hud-timer-label"),
+        hudTimer: document.getElementById("hud-timer"),
+        beamSelectorBar: document.getElementById("beam-selector-bar"),
+        beamSelectorBtns: document.getElementById("beam-selector-buttons"),
+        toast: document.getElementById("level-toast"),
+        toastTitle: document.getElementById("toast-title"),
+        toastDesc: document.getElementById("toast-desc"),
+        screenMenu: document.getElementById("screen-menu"),
+        screenLevels: document.getElementById("screen-levels"),
+        screenPause: document.getElementById("screen-pause"),
+        screenComplete: document.getElementById("screen-complete"),
+        screenGameOver: document.getElementById("screen-gameover"),
+        screenVictory: document.getElementById("screen-victory"),
+        levelGrid: document.getElementById("level-grid"),
+        btnHudSound: document.getElementById("btn-hud-sound"),
+        btnMenuSound: document.getElementById("btn-menu-sound"),
+        btnNextLevel: document.getElementById("btn-next-level")
+      };
+    }
+
+    hideAllScreens() {
+      this.dom.screenMenu.classList.add("hidden");
+      this.dom.screenLevels.classList.add("hidden");
+      this.dom.screenPause.classList.add("hidden");
+      this.dom.screenComplete.classList.add("hidden");
+      this.dom.screenGameOver.classList.add("hidden");
+      this.dom.screenVictory.classList.add("hidden");
+    }
+
+    showScreen(name) {
+      this.hideAllScreens();
+      if (name === "menu") this.dom.screenMenu.classList.remove("hidden");
+      if (name === "levels") {
+        this.renderLevelGrid();
+        this.dom.screenLevels.classList.remove("hidden");
+      }
+      if (name === "pause") this.dom.screenPause.classList.remove("hidden");
+      if (name === "complete") this.dom.screenComplete.classList.remove("hidden");
+      if (name === "gameover") this.dom.screenGameOver.classList.remove("hidden");
+      if (name === "victory") this.dom.screenVictory.classList.remove("hidden");
+    }
+
+    syncSoundButtons() {
+      const txt = this.sound.enabled ? "SOUND: ON" : "SOUND: OFF";
+      this.dom.btnHudSound.textContent = txt;
+      this.dom.btnMenuSound.textContent = txt;
+    }
+
+    renderLevelGrid() {
+      this.dom.levelGrid.innerHTML = "";
+      this.levelMgr.levels.forEach((lvl, idx) => {
+        const unlocked = this.levelMgr.isUnlocked(lvl.id);
+        const done = this.levelMgr.isCompleted(lvl.id);
+        const btn = document.createElement("button");
+        btn.className = "lvl-btn" + (done ? " completed" : "") + (!unlocked ? " locked" : "");
+        btn.disabled = !unlocked;
+        btn.innerHTML = `
+          <div class="lvl-top">
+            <span>LEVEL ${lvl.id}</span>
+            <span class="${done ? "lvl-badge-done" : !unlocked ? "lvl-badge-lock" : ""}">
+              ${done ? "COMPLETED" : unlocked ? "UNLOCKED" : "LOCKED"}
+            </span>
+          </div>
+          <div class="lvl-name">${lvl.title}</div>
+          <div class="lvl-desc">${lvl.desc}</div>
+        `;
+        if (unlocked) {
+          btn.addEventListener("click", () => this.startLevel(idx));
+        }
+        this.dom.levelGrid.appendChild(btn);
+      });
+    }
+
+
+  }
 })();
