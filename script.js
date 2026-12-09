@@ -1626,6 +1626,188 @@
       this.showScreen("gameover");
     }
 
+    update(dt) {
+      if (this.toastTimer > 0) {
+        this.toastTimer -= dt;
+        if (this.toastTimer <= 0.5) {
+          this.dom.toast.style.opacity = String(Math.max(0, this.toastTimer / 0.5));
+        }
+        if (this.toastTimer <= 0) this.dom.toast.classList.add("hidden");
+      }
+
+      // Special victory fireworks animation
+      if (this.mode === "victory") {
+        if (Math.random() < 0.08) {
+          this.spawnFirework(140 + Math.random() * 880, 100 + Math.random() * 400);
+        }
+        for (let i = this.victoryFireworks.length - 1; i >= 0; i--) {
+          const fw = this.victoryFireworks[i];
+          fw.x += fw.vx * dt;
+          fw.y += fw.vy * dt;
+          fw.vy += 60 * dt;
+          fw.life -= dt;
+          if (fw.life <= 0) this.victoryFireworks.splice(i, 1);
+        }
+        return;
+      }
+
+      if (this.mode !== "playing" || !this.state) return;
+
+      const s = this.state;
+      s.elapsed += dt;
+      if (s.shake > 0) s.shake = Math.max(0, s.shake - dt * 26);
+
+      // Time limit check (Levels 9 & 10)
+      if (s.def.timeLimit > 0 && s.elapsed >= s.def.timeLimit) {
+        this.triggerGameOver(`Time limit (${s.def.timeLimit}s) expired before all Target Apertures locked!`);
+        return;
+      }
+
+      // Update obstacles & wind
+      for (const ob of s.obstacles) ob.update(s.elapsed);
+      s.wind.update(dt);
+
+      const activeCol = s.collimators[this.selectedCollimatorIdx];
+
+      // Update Player (if C1 player-mounted is selected, Arrows move Player;
+      // if a secondary relay collimator is selected, Arrows move that collimator!)
+      if (activeCol.isPlayerMounted) {
+        s.player.update(dt, this.input, s.obstacles, s.abyssZones, s.wind, activeCol);
+      } else {
+        s.player.update(dt, { keys: {} }, s.obstacles, s.abyssZones, s.wind, s.collimators[0]);
+        if (this.input.keys["ArrowLeft"]) activeCol.x -= 170 * dt;
+        if (this.input.keys["ArrowRight"]) activeCol.x += 170 * dt;
+        if (this.input.keys["ArrowUp"]) activeCol.y -= 170 * dt;
+        if (this.input.keys["ArrowDown"]) activeCol.y += 170 * dt;
+        activeCol.x = clamp(activeCol.x, activeCol.minX, activeCol.maxX);
+        activeCol.y = clamp(activeCol.y, activeCol.minY, activeCol.maxY);
+      }
+
+      // Keyboard Rotation (A / D) and Fine-Tuning Beam Width/Alignment (W / S)
+      if (this.input.keys["KeyA"]) activeCol.angle = normalizeAngle(activeCol.angle - 1.75 * dt);
+      if (this.input.keys["KeyD"]) activeCol.angle = normalizeAngle(activeCol.angle + 1.75 * dt);
+      if (this.input.keys["KeyW"]) activeCol.focus = clamp(activeCol.focus + 0.85 * dt, 0, 1);
+      if (this.input.keys["KeyS"]) activeCol.focus = clamp(activeCol.focus - 0.85 * dt, 0, 1);
+
+      // Mouse drag aiming
+      if (this.input.dragging) {
+        activeCol.angle = Math.atan2(this.input.mouseY - activeCol.y, this.input.mouseX - activeCol.x);
+      }
+
+      // Electrical Surges
+      for (const surge of s.surges) {
+        surge.update(s.elapsed, this.sound);
+        if (surge.status === "active") {
+          const hit = distToSegment(s.player.x, s.player.y, surge.ax1, surge.ay1, surge.ax2, surge.ay2);
+          if (hit.dist < s.player.radius + 7) {
+            if (s.player.takeDamage(34)) {
+              s.shake = 10;
+              this.sound.damage();
+              const kx = s.player.x - hit.cx;
+              const ky = s.player.y - hit.cy;
+              const kd = Math.hypot(kx, ky) || 1;
+              s.player.vx += (kx / kd) * 260;
+              s.player.vy += (ky / kd) * 260;
+              for (let i = 0; i < 18; i++) {
+                s.particles.push({
+                  x: s.player.x, y: s.player.y,
+                  vx: (Math.random() - 0.5) * 240, vy: (Math.random() - 0.5) * 240,
+                  life: 0.45, maxLife: 0.45, color: "#ef4444", size: 2.5
+                });
+              }
+              if (s.player.health <= 0) {
+                this.triggerGameOver("Electrical voltage surges depleted your vehicle energy/health!");
+                return;
+              }
+            }
+          }
+        }
+      }
+
+      // Moving obstacle collision damage
+      for (const ob of s.obstacles) {
+        if (ob.kind === "moving" && circleRectCollide(s.player, ob)) {
+          if (s.player.takeDamage(25)) {
+            s.shake = 7;
+            this.sound.damage();
+            if (s.player.health <= 0) {
+              this.triggerGameOver("Moving substation obstacle crushed your vehicle hull!");
+              return;
+            }
+          }
+        }
+      }
+
+      // Tokens update & unguarded ledge check
+      for (const tok of s.tokens) {
+        const res = tok.update(dt, s.wind, s.obstacles, s.abyssZones, s.player);
+        if (res === "just_collected") {
+          this.sound.tokenCollect();
+          s.player.health = Math.min(s.player.maxHealth, s.player.health + 8);
+          for (let i = 0; i < 12; i++) {
+            s.particles.push({
+              x: tok.x, y: tok.y,
+              vx: (Math.random() - 0.5) * 140, vy: (Math.random() - 0.5) * 140,
+              life: 0.4, maxLife: 0.4, color: "#facc15", size: 2.2
+            });
+          }
+        } else if (res === "just_fallen") {
+          if (tok.critical) {
+            this.triggerGameOver("A lightweight energy token was blown off an unguarded ledge!");
+            return;
+          }
+        }
+      }
+
+      // Cast Plasma Beams & Evaluate Target Apertures
+      for (const ap of s.apertures) ap.receiving = false;
+      const totalHits = new Map();
+
+      for (const beam of s.beams) {
+        const map = beam.cast(this.beamActive, s.obstacles, s.surges, s.apertures, s.particles);
+        for (const [ap, count] of map.entries()) {
+          totalHits.set(ap, (totalHits.get(ap) || 0) + count);
+        }
+      }
+
+      let activeTargets = 0;
+      for (const ap of s.apertures) {
+        const hits = totalHits.get(ap) || 0;
+        if (hits >= 2) {
+          ap.receiving = true;
+          this.sound.alignmentTick(ap.charge);
+        }
+        const wasAct = ap.activated;
+        ap.update(s.elapsed, dt);
+        if (!wasAct && ap.activated) {
+          this.sound.alignmentSuccess();
+          for (let i = 0; i < 20; i++) {
+            s.particles.push({
+              x: ap.x, y: ap.y,
+              vx: (Math.random() - 0.5) * 200, vy: (Math.random() - 0.5) * 200,
+              life: 0.55, maxLife: 0.55, color: "#10b981", size: 2.5
+            });
+          }
+        }
+        if (ap.activated) activeTargets++;
+      }
+
+      // Particles update
+      for (let i = s.particles.length - 1; i >= 0; i--) {
+        const pt = s.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) s.particles.splice(i, 1);
+      }
+
+      this.updateHUD();
+
+      if (activeTargets === s.apertures.length) {
+        this.completeLevel();
+      }
+    }
+
 
   }
 })();
