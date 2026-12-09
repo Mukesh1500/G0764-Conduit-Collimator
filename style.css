@@ -1,0 +1,41 @@
+:root {
+  --bg-black: #030712;
+  --bg-navy: #0a1222;
+  --bg-card: #0f1a2e;
+  --border-dim: #1e3150;
+  --blue: #0ea5e9;
+  --cyan: #22d3ee;
+  --green: #10b981;
+  --green-bright: #34d399;
+  --red: #ef4444;
+  --yellow: #facc15;
+  --amber: #f59e0b;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 10%, #0d182d 0%, var(--bg-black) 80%);
+  color: var(--text-main);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  padding: 6px 10px;
+  gap: 6px;
+}
+
