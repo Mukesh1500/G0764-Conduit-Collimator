@@ -39,3 +39,129 @@ html, body {
   gap: 6px;
 }
 
+/* HUD Bar */
+#hud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 6px 12px;
+  background: var(--bg-navy);
+  border: 1px solid var(--border-dim);
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge-code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--cyan);
+  color: #02101a;
+  padding: 4px 8px;
+  border-radius: 5px;
+  letter-spacing: 0.06em;
+}
+
+.hud-game-name {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #f8fafc;
+}
+
+.hud-level-name {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  color: var(--cyan);
+}
+
+.hud-telemetry {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.telemetry-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.t-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--text-muted);
+}
+
+.t-val {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.t-val.cyan { color: var(--cyan); }
+.t-val.green { color: var(--green-bright); }
+.t-val.yellow { color: var(--yellow); }
+.t-val.red { color: var(--red); }
+
+.health-bar-outer {
+  position: relative;
+  width: 96px;
+  height: 15px;
+  background: #060b16;
+  border: 1px solid #284169;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.health-bar-inner {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #0ea5e9, #22d3ee);
+  transition: width 0.12s ease, background 0.2s;
+}
+
+.health-bar-inner.low {
+  background: linear-gradient(90deg, #dc2626, #ef4444);
+}
+
+.health-bar-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+
+.hud-btn {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-main);
+  background: #132038;
+  border: 1px solid #2c436b;
+  border-radius: 5px;
+  padding: 5px 9px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.hud-btn:hover {
+  background: #1b2d4d;
+  border-color: var(--cyan);
+}
+
