@@ -682,5 +682,105 @@
     }
   }
 
+  class ElectricalSurge {
+    constructor(cfg) {
+      this.x1 = cfg.x1;
+      this.y1 = cfg.y1;
+      this.x2 = cfg.x2;
+      this.y2 = cfg.y2;
+      this.ax1 = cfg.x1;
+      this.ay1 = cfg.y1;
+      this.ax2 = cfg.x2;
+      this.ay2 = cfg.y2;
+      this.cycleSec = cfg.cycleSec ?? 4.0;
+      this.activeSec = cfg.activeSec ?? 1.5;
+      this.phaseOffset = cfg.phaseOffset ?? 0;
+      this.moveAxis = cfg.moveAxis || null;
+      this.moveRange = cfg.moveRange || 0;
+      this.moveSpeed = cfg.moveSpeed || 0;
+      this.status = "dormant";
+    }
+
+    update(elapsed, sound) {
+      let ox = 0;
+      let oy = 0;
+      if (this.moveAxis && this.moveRange) {
+        const w = Math.sin(elapsed * this.moveSpeed + this.phaseOffset) * 0.5 + 0.5;
+        if (this.moveAxis === "x") ox = w * this.moveRange;
+        if (this.moveAxis === "y") oy = w * this.moveRange;
+      }
+      this.ax1 = this.x1 + ox;
+      this.ay1 = this.y1 + oy;
+      this.ax2 = this.x2 + ox;
+      this.ay2 = this.y2 + oy;
+
+      const prev = this.status;
+      const phase = (elapsed + this.phaseOffset) % this.cycleSec;
+      if (phase < this.activeSec) {
+        this.status = "active";
+      } else if (phase >= this.cycleSec - 0.9) {
+        this.status = "warn";
+      } else {
+        this.status = "dormant";
+      }
+
+      if (prev !== "active" && this.status === "active") {
+        sound.electricalSurge();
+      }
+    }
+
+    draw(ctx) {
+      for (const [px, py] of [[this.ax1, this.ay1], [this.ax2, this.ay2]]) {
+        ctx.beginPath();
+        ctx.arc(px, py, 7, 0, Math.PI * 2);
+        ctx.fillStyle = this.status === "active" ? "#ef4444" : this.status === "warn" ? "#facc15" : "#334155";
+        ctx.fill();
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      if (this.status === "dormant") {
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(this.ax1, this.ay1);
+        ctx.lineTo(this.ax2, this.ay2);
+        ctx.stroke();
+      } else if (this.status === "warn") {
+        ctx.save();
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(this.ax1, this.ay1);
+        ctx.lineTo(this.ax2, this.ay2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (this.status === "active") {
+        ctx.save();
+        const steps = 11;
+        ctx.beginPath();
+        ctx.moveTo(this.ax1, this.ay1);
+        for (let i = 1; i < steps; i++) {
+          const t = i / steps;
+          const bx = this.ax1 + (this.ax2 - this.ax1) * t + (Math.random() - 0.5) * 14;
+          const by = this.ay1 + (this.ay2 - this.ay1) * t + (Math.random() - 0.5) * 14;
+          ctx.lineTo(bx, by);
+        }
+        ctx.lineTo(this.ax2, this.ay2);
+        ctx.strokeStyle = "#ef4444";
+        ctx.shadowColor = "#ef4444";
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 4.2;
+        ctx.stroke();
+        ctx.strokeStyle = "#fecaca";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
 
 })();
