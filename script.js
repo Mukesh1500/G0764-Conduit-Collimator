@@ -459,5 +459,88 @@
     }
   }
 
+  class TargetAperture {
+    constructor(cfg) {
+      this.baseX = cfg.x;
+      this.baseY = cfg.y;
+      this.x = cfg.x;
+      this.y = cfg.y;
+      this.dirAngle = cfg.dirAngle ?? Math.PI;
+      this.radius = cfg.radius ?? 25;
+      this.toleranceDot = cfg.toleranceDot ?? -0.5; // stricter when closer to -1
+      this.minFocus = cfg.minFocus ?? 0.84;
+      this.moveAxis = cfg.moveAxis || null;
+      this.moveRange = cfg.moveRange || 0;
+      this.moveSpeed = cfg.moveSpeed || 0;
+      this.phase = cfg.phase || 0;
+      this.charge = 0;
+      this.activated = false;
+      this.receiving = false;
+      this.holdGrace = 0;
+    }
+
+    update(elapsed, dt) {
+      if (this.moveAxis && this.moveRange) {
+        const offset = Math.sin(elapsed * this.moveSpeed + this.phase) * this.moveRange;
+        if (this.moveAxis === "x") this.x = this.baseX + offset;
+        if (this.moveAxis === "y") this.y = this.baseY + offset;
+      }
+
+      if (this.receiving) {
+        this.charge = Math.min(1, this.charge + dt * 0.72);
+        this.holdGrace = 1.4;
+        if (this.charge >= 1) {
+          this.activated = true;
+        }
+      } else {
+        if (this.holdGrace > 0) {
+          this.holdGrace = Math.max(0, this.holdGrace - dt);
+        } else {
+          this.charge = Math.max(0, this.charge - dt * 0.25);
+          if (this.charge < 1) this.activated = false;
+        }
+      }
+    }
+
+    draw(ctx, elapsed) {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+
+      // Outer housing
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius + 5, 0, Math.PI * 2);
+      ctx.fillStyle = this.activated ? "rgba(16, 185, 129, 0.25)" : "rgba(10, 18, 34, 0.92)";
+      ctx.fill();
+      ctx.strokeStyle = this.activated ? "#10b981" : this.receiving ? "#34d399" : "#475569";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Activation ring progress
+      if (this.charge > 0) {
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius + 9, -Math.PI / 2, -Math.PI / 2 + this.charge * Math.PI * 2);
+        ctx.strokeStyle = this.activated ? "#34d399" : "#22d3ee";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+
+      // Directional intake arc
+      ctx.rotate(this.dirAngle);
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius - 3, -0.85, 0.85);
+      ctx.strokeStyle = this.activated ? "#34d399" : "#facc15";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // Core iris pulse
+      const pulse = this.activated ? 9 + Math.sin(elapsed * 8) * 1.8 : 6;
+      ctx.beginPath();
+      ctx.arc(0, 0, pulse, 0, Math.PI * 2);
+      ctx.fillStyle = this.activated ? "#34d399" : this.receiving ? "#22d3ee" : "#0ea5e9";
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
 
 })();
