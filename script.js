@@ -102,5 +102,93 @@
     }
   }
 
+  // =========================================================================
+  // Math & Collision Utilities
+  // =========================================================================
+  function clamp(v, min, max) {
+    return v < min ? min : v > max ? max : v;
+  }
+
+  function normalizeAngle(a) {
+    while (a > Math.PI) a -= Math.PI * 2;
+    while (a < -Math.PI) a += Math.PI * 2;
+    return a;
+  }
+
+  function circleRectCollide(c, r) {
+    const cx = clamp(c.x, r.x, r.x + r.w);
+    const cy = clamp(c.y, r.y, r.y + r.h);
+    const dx = c.x - cx;
+    const dy = c.y - cy;
+    const d2 = dx * dx + dy * dy;
+    if (d2 < c.radius * c.radius) {
+      const d = Math.sqrt(d2) || 0.001;
+      const overlap = c.radius - d;
+      const nx = dx / d;
+      const ny = dy / d;
+      c.x += nx * overlap;
+      c.y += ny * overlap;
+      if (c.vx !== undefined && c.vy !== undefined) {
+        const vn = c.vx * nx + c.vy * ny;
+        if (vn < 0) {
+          c.vx -= nx * vn * 1.15;
+          c.vy -= ny * vn * 1.15;
+        }
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function distToSegment(px, py, x1, y1, x2, y2) {
+    const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+    if (l2 === 0) return { dist: Math.hypot(px - x1, py - y1), cx: x1, cy: y1 };
+    const t = clamp(((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2, 0, 1);
+    const cx = x1 + t * (x2 - x1);
+    const cy = y1 + t * (y2 - y1);
+    return { dist: Math.hypot(px - cx, py - cy), cx, cy };
+  }
+
+  function rayRectIntersect(ox, oy, dx, dy, rect) {
+    const idx = dx === 0 ? 1e9 : 1 / dx;
+    const idy = dy === 0 ? 1e9 : 1 / dy;
+    const t1 = (rect.x - ox) * idx;
+    const t2 = (rect.x + rect.w - ox) * idx;
+    const t3 = (rect.y - oy) * idy;
+    const t4 = (rect.y + rect.h - oy) * idy;
+    const tmin = Math.max(Math.min(t1, t2), Math.min(t3, t4));
+    const tmax = Math.min(Math.max(t1, t2), Math.max(t3, t4));
+    if (tmax < 0 || tmin > tmax) return null;
+    const t = tmin >= 0 ? tmin : tmax;
+    return t >= 0 ? t : null;
+  }
+
+  function raySegmentIntersect(ox, oy, dx, dy, x1, y1, x2, y2) {
+    const sx = x2 - x1;
+    const sy = y2 - y1;
+    const denom = dx * sy - dy * sx;
+    if (Math.abs(denom) < 1e-6) return null;
+    const qpx = x1 - ox;
+    const qpy = y1 - oy;
+    const t = (qpx * sy - qpy * sx) / denom;
+    const u = (qpx * dy - qpy * dx) / denom;
+    if (t >= 0 && u >= 0 && u <= 1) return t;
+    return null;
+  }
+
+  function rayCircleIntersect(ox, oy, dx, dy, cx, cy, r) {
+    const fx = ox - cx;
+    const fy = oy - cy;
+    const b = 2 * (fx * dx + fy * dy);
+    const c = fx * fx + fy * fy - r * r;
+    const disc = b * b - 4 * c;
+    if (disc < 0) return null;
+    const s = Math.sqrt(disc);
+    const t1 = (-b - s) * 0.5;
+    if (t1 >= 0) return t1;
+    const t2 = (-b + s) * 0.5;
+    return t2 >= 0 ? t2 : null;
+  }
+
 
 })();
