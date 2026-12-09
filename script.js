@@ -1225,8 +1225,140 @@
           timeLimit: 0
         },
 
+        // LEVEL 9 â€“ Extreme Collimator Challenge
+        {
+          id: 9,
+          title: "Extreme Collimator Challenge",
+          desc: "TIME LIMIT (95s)! Combine 2 beams, moving apertures, strong alternating gusts, moving obstacles & surge patterns.",
+          playerSpawn: { x: 140, y: 200 },
+          collimators: [
+            { playerMounted: true, angle: 0, focus: 0.6 },
+            { playerMounted: false, x: 220, y: 440, minX: 120, maxX: 460, minY: 340, maxY: 520, angle: 0, focus: 0.6 }
+          ],
+          obstacles: [
+            { x: 630, y: 24, w: 28, h: 110, kind: "conduit" },
+            { x: 630, y: 260, w: 28, h: 120, kind: "conduit" },
+            { x: 630, y: 510, w: 28, h: 106, kind: "conduit" },
+            { x: 460, y: 120, w: 32, h: 86, kind: "moving", moveAxis: "y", moveRange: 280, moveSpeed: 1.8, phase: 0.5 }
+          ],
+          abyssZones: [
+            { x: 200, y: 24, w: 400, h: 66, label: "NORTH ABYSS" },
+            { x: 200, y: 550, w: 400, h: 66, label: "SOUTH ABYSS" }
+          ],
+          apertures: [
+            { x: 1055, y: 195, dirAngle: Math.PI, radius: 21, toleranceDot: -0.90, minFocus: 0.88, moveAxis: "y", moveRange: 55, moveSpeed: 1.4 },
+            { x: 1055, y: 445, dirAngle: Math.PI, radius: 21, toleranceDot: -0.90, minFocus: 0.88, moveAxis: "y", moveRange: 55, moveSpeed: 1.4, phase: 1.6 }
+          ],
+          surges: [
+            { x1: 340, y1: 110, x2: 340, y2: 530, cycleSec: 2.8, activeSec: 1.3, phaseOffset: 0 },
+            { x1: 770, y1: 90, x2: 770, y2: 280, cycleSec: 2.6, activeSec: 1.4, phaseOffset: 0.9, moveAxis: "x", moveRange: 120, moveSpeed: 1.7 },
+            { x1: 770, y1: 350, x2: 770, y2: 540, cycleSec: 2.6, activeSec: 1.4, phaseOffset: 2.1, moveAxis: "x", moveRange: 120, moveSpeed: 1.7 }
+          ],
+          wind: {
+            enabled: true,
+            directions: [{ dx: 0, dy: -1, label: "NORTH â†‘" }, { dx: 0, dy: 1, label: "SOUTH â†“" }],
+            calmSec: 3.4, warnSec: 1.6, gustSec: 2.4, intensity: 132
+          },
+          tokens: [
+            { x: 280, y: 140, critical: true, lightweight: true },
+            { x: 520, y: 140, critical: true, lightweight: true },
+            { x: 280, y: 500, critical: true, lightweight: true },
+            { x: 520, y: 500, critical: true, lightweight: true }
+          ],
+          timeLimit: 95
+        },
 
+        // LEVEL 10 â€“ Ultimate Substation Finale
+        {
+          id: 10,
+          title: "Ultimate Substation Finale",
+          desc: "FINALE (120s): Align THREE Plasma Beams (C1, C2, C3) into 3 Target Apertures amid strong gusts, moving obstacles & surge arcs!",
+          playerSpawn: { x: 145, y: 320 },
+          collimators: [
+            { playerMounted: true, angle: 0, focus: 0.62 },
+            { playerMounted: false, x: 210, y: 155, minX: 120, maxX: 430, minY: 110, maxY: 225, angle: 0, focus: 0.62 },
+            { playerMounted: false, x: 210, y: 485, minX: 120, maxX: 430, minY: 415, maxY: 530, angle: 0, focus: 0.62 }
+          ],
+          obstacles: [
+            // Complex triple-bank conduit dividers with narrow slits
+            { x: 640, y: 24, w: 28, h: 112, kind: "conduit" },
+            { x: 640, y: 174, w: 28, h: 126, kind: "conduit" },
+            { x: 640, y: 338, w: 28, h: 126, kind: "conduit" },
+            { x: 640, y: 502, w: 28, h: 114, kind: "conduit" },
+            { x: 640, y: 136, w: 28, h: 38, kind: "slit", orientation: "vertical" },
+            { x: 640, y: 300, w: 28, h: 38, kind: "slit", orientation: "vertical" },
+            { x: 640, y: 464, w: 28, h: 38, kind: "slit", orientation: "vertical" },
+            // Moving patrol obstacle
+            { x: 480, y: 115, w: 32, h: 90, kind: "moving", moveAxis: "y", moveRange: 300, moveSpeed: 1.9, phase: 0.8 }
+          ],
+          abyssZones: [
+            { x: 220, y: 24, w: 390, h: 62, label: "NORTH ABYSS" },
+            { x: 220, y: 554, w: 390, h: 62, label: "SOUTH ABYSS" }
+          ],
+          apertures: [
+            { x: 1055, y: 155, dirAngle: Math.PI, radius: 22, toleranceDot: -0.90, minFocus: 0.88, moveAxis: "y", moveRange: 25, moveSpeed: 1.2 },
+            { x: 1055, y: 319, dirAngle: Math.PI, radius: 22, toleranceDot: -0.90, minFocus: 0.88 },
+            { x: 1055, y: 483, dirAngle: Math.PI, radius: 22, toleranceDot: -0.90, minFocus: 0.88, moveAxis: "y", moveRange: 25, moveSpeed: 1.2, phase: 1.8 }
+          ],
+          surges: [
+            { x1: 350, y1: 110, x2: 350, y2: 530, cycleSec: 2.9, activeSec: 1.25, phaseOffset: 0 },
+            { x1: 770, y1: 90, x2: 770, y2: 300, cycleSec: 2.7, activeSec: 1.4, phaseOffset: 0.7, moveAxis: "x", moveRange: 130, moveSpeed: 1.8 },
+            { x1: 770, y1: 340, x2: 770, y2: 550, cycleSec: 2.7, activeSec: 1.4, phaseOffset: 2.0, moveAxis: "x", moveRange: 130, moveSpeed: 1.8 }
+          ],
+          wind: {
+            enabled: true,
+            directions: [{ dx: 0, dy: -1, label: "NORTH â†‘" }, { dx: 0, dy: 1, label: "SOUTH â†“" }],
+            calmSec: 3.3, warnSec: 1.5, gustSec: 2.5, intensity: 135
+          },
+          tokens: [
+            { x: 290, y: 135, critical: true, lightweight: true },
+            { x: 525, y: 135, critical: true, lightweight: true },
+            { x: 290, y: 505, critical: true, lightweight: true },
+            { x: 525, y: 505, critical: true, lightweight: true }
+          ],
+          timeLimit: 120
+        }
+      ];
+
+      this.progress = this.loadProgress();
+    }
+
+    loadProgress() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return {
+          unlocked: Math.max(1, Math.min(10, raw.unlocked || 1)),
+          completed: Array.isArray(raw.completed) ? raw.completed : []
+        };
+      } catch (_) {
+        return { unlocked: 1, completed: [] };
       }
     }
+
+    saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.progress));
+      } catch (_) {}
+    }
+
+    isUnlocked(levelId) {
+      return levelId <= this.progress.unlocked;
+    }
+
+    isCompleted(levelId) {
+      return this.progress.completed.includes(levelId);
+    }
+
+    markCompleted(levelId) {
+      if (!this.progress.completed.includes(levelId)) {
+        this.progress.completed.push(levelId);
+      }
+      if (levelId >= this.progress.unlocked && levelId < 10) {
+        this.progress.unlocked = levelId + 1;
+      }
+      this.saveProgress();
+    }
   }
+
+
 })();
