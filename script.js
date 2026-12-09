@@ -542,5 +542,145 @@
     }
   }
 
+  class PlasmaBeam {
+    constructor(collimator) {
+      this.collimator = collimator;
+      this.rays = [];
+      this.aligned = false;
+    }
+
+    cast(active, obstacles, surges, apertures, particles) {
+      this.rays = [];
+      this.aligned = false;
+      if (!active) return new Map();
+
+      const c = this.collimator;
+      const dx = Math.cos(c.angle);
+      const dy = Math.sin(c.angle);
+      const px = -dy;
+      const py = dx;
+      const muzzle = 22;
+
+      const hitMap = new Map();
+      const offsets = [-1, 0, 1];
+
+      for (const i of offsets) {
+        const ox = c.x + dx * muzzle + px * (i * c.raySpacing);
+        const oy = c.y + dy * muzzle + py * (i * c.raySpacing);
+        const ang = c.angle + i * c.spreadRadians;
+        const rdx = Math.cos(ang);
+        const rdy = Math.sin(ang);
+
+        let bestT = 1400;
+        let hitType = "none";
+        let hitTarget = null;
+
+        for (const ob of obstacles) {
+          if (ob.kind === "slit") continue; // Parallel rays pass through optical slit gap
+          const t = rayRectIntersect(ox, oy, rdx, rdy, ob);
+          if (t !== null && t < bestT) {
+            bestT = t;
+            hitType = "obstacle";
+          }
+        }
+
+        for (const s of surges) {
+          if (s.status !== "active") continue;
+          const t = raySegmentIntersect(ox, oy, rdx, rdy, s.ax1, s.ay1, s.ax2, s.ay2);
+          if (t !== null && t < bestT) {
+            bestT = t;
+            hitType = "surge";
+          }
+        }
+
+        for (const ap of apertures) {
+          const t = rayCircleIntersect(ox, oy, rdx, rdy, ap.x, ap.y, ap.radius);
+          if (t !== null && t < bestT) {
+            bestT = t;
+            hitType = "aperture";
+            hitTarget = ap;
+          }
+        }
+
+        const ex = ox + rdx * bestT;
+        const ey = oy + rdy * bestT;
+        let rayAligned = false;
+
+        if (hitType === "aperture" && hitTarget) {
+          const fx = Math.cos(hitTarget.dirAngle);
+          const fy = Math.sin(hitTarget.dirAngle);
+          const dot = rdx * fx + rdy * fy;
+          if (dot <= hitTarget.toleranceDot && c.focus >= hitTarget.minFocus) {
+            rayAligned = true;
+            hitMap.set(hitTarget, (hitMap.get(hitTarget) || 0) + 1);
+          }
+        } else if (hitType === "surge" && Math.random() < 0.35) {
+          particles.push({
+            x: ex, y: ey,
+            vx: (Math.random() - 0.5) * 140, vy: (Math.random() - 0.5) * 140,
+            life: 0.22, maxLife: 0.22, color: "#ef4444", size: 2.2
+          });
+        } else if (hitType === "obstacle" && Math.random() < 0.18) {
+          particles.push({
+            x: ex, y: ey,
+            vx: (Math.random() - 0.5) * 80, vy: (Math.random() - 0.5) * 80,
+            life: 0.18, maxLife: 0.18, color: "#22d3ee", size: 1.8
+          });
+        }
+
+        if (rayAligned) this.aligned = true;
+        this.rays.push({ ox, oy, ex, ey, rayAligned });
+      }
+
+      return hitMap;
+    }
+
+    draw(ctx, elapsed) {
+      const parallel = this.collimator.focus >= 0.84;
+      for (const r of this.rays) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(r.ox, r.oy);
+        ctx.lineTo(r.ex, r.ey);
+        if (r.rayAligned) {
+          ctx.strokeStyle = "rgba(16, 185, 129, 0.95)";
+          ctx.shadowColor = "#34d399";
+          ctx.shadowBlur = 14;
+        } else if (parallel) {
+          ctx.strokeStyle = "rgba(34, 211, 238, 0.92)";
+          ctx.shadowColor = "#22d3ee";
+          ctx.shadowBlur = 12;
+        } else {
+          ctx.strokeStyle = "rgba(14, 165, 233, 0.45)";
+        }
+        ctx.lineWidth = parallel ? 3.2 : 2.1;
+        ctx.stroke();
+
+        // Inner white-hot plasma core + animated traveling energy pulses
+        if (parallel || r.rayAligned) {
+          ctx.beginPath();
+          ctx.moveTo(r.ox, r.oy);
+          ctx.lineTo(r.ex, r.ey);
+          ctx.strokeStyle = r.rayAligned ? "#d1fae5" : "#e0f2fe";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          const len = Math.hypot(r.ex - r.ox, r.ey - r.oy);
+          const ux = (r.ex - r.ox) / (len || 1);
+          const uy = (r.ey - r.oy) / (len || 1);
+          const spacing = 48;
+          const offset = (elapsed * 320) % spacing;
+          ctx.fillStyle = r.rayAligned ? "#6ee7b7" : "#a5f3fc";
+          for (let d = offset; d < len; d += spacing) {
+            ctx.beginPath();
+            ctx.arc(r.ox + ux * d, r.oy + uy * d, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+    }
+  }
+
 
 })();
