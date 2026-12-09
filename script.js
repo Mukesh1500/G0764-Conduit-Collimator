@@ -782,5 +782,79 @@
     }
   }
 
+  class WindSystem {
+    constructor(cfg) {
+      this.enabled = Boolean(cfg && cfg.enabled);
+      this.directions = (cfg && cfg.directions) || [{ dx: 0, dy: 1, label: "SOUTH â†“" }];
+      this.dirIndex = 0;
+      this.calmSec = cfg?.calmSec ?? 5.0;
+      this.warnSec = cfg?.warnSec ?? 2.0;
+      this.gustSec = cfg?.gustSec ?? 2.5;
+      this.intensity = cfg?.intensity ?? 100;
+      this.unpredictable = Boolean(cfg?.unpredictable);
+      this.phase = "calm";
+      this.timer = this.calmSec;
+      this.streaks = [];
+    }
+
+    get dx() { return this.directions[this.dirIndex].dx; }
+    get dy() { return this.directions[this.dirIndex].dy; }
+    get label() { return this.directions[this.dirIndex].label; }
+    get active() { return this.enabled && this.phase === "gust"; }
+
+    update(dt) {
+      if (!this.enabled) return;
+
+      this.timer -= dt;
+      if (this.phase === "calm" && this.timer <= 0) {
+        this.phase = "warn";
+        this.timer = this.warnSec;
+      } else if (this.phase === "warn" && this.timer <= 0) {
+        this.phase = "gust";
+        this.timer = this.gustSec;
+      } else if (this.phase === "gust" && this.timer <= 0) {
+        this.phase = "calm";
+        this.timer = this.unpredictable
+          ? Math.max(2.0, this.calmSec * (0.65 + Math.random() * 0.7))
+          : this.calmSec;
+        this.dirIndex = (this.dirIndex + 1) % this.directions.length;
+      }
+
+      if (this.phase === "gust" && Math.random() < 0.5) {
+        this.streaks.push({
+          x: this.dx > 0 ? 0 : this.dx < 0 ? CANVAS_W : Math.random() * CANVAS_W,
+          y: this.dy > 0 ? 0 : this.dy < 0 ? CANVAS_H : Math.random() * CANVAS_H,
+          vx: this.dx * 760 + (Math.random() - 0.5) * 40,
+          vy: this.dy * 760 + (Math.random() - 0.5) * 40,
+          len: 36 + Math.random() * 44,
+          life: 1.6
+        });
+      }
+
+      for (let i = this.streaks.length - 1; i >= 0; i--) {
+        const s = this.streaks[i];
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.life -= dt;
+        if (s.life <= 0 || s.x < -120 || s.x > CANVAS_W + 120 || s.y < -120 || s.y > CANVAS_H + 120) {
+          this.streaks.splice(i, 1);
+        }
+      }
+    }
+
+    draw(ctx) {
+      if (!this.enabled) return;
+      for (const s of this.streaks) {
+        const spd = Math.hypot(s.vx, s.vy) || 1;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x - (s.vx / spd) * s.len, s.y - (s.vy / spd) * s.len);
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+  }
+
 
 })();
