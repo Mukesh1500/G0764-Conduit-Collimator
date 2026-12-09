@@ -1571,6 +1571,61 @@
       this.showScreen("menu");
     }
 
+    completeLevel() {
+      if (this.mode !== "playing") return;
+      const lvlId = this.state.def.id;
+      this.levelMgr.markCompleted(lvlId);
+
+      const collected = this.state.tokens.filter(t => t.collected).length;
+      const total = this.state.tokens.length;
+      const statsHTML = `
+        <div class="stat-cell"><span>TIME</span><strong>${this.state.elapsed.toFixed(1)}s</strong></div>
+        <div class="stat-cell"><span>TOKENS</span><strong>${collected} / ${total}</strong></div>
+        <div class="stat-cell"><span>HEALTH</span><strong>${Math.round(this.state.player.health)}%</strong></div>
+      `;
+
+      if (lvlId === 10) {
+        this.mode = "victory";
+        this.sound.victoryFanfare();
+        document.getElementById("victory-stats").innerHTML = statsHTML;
+        for (let i = 0; i < 6; i++) {
+          this.spawnFirework(180 + i * 160, 140 + (i % 2) * 160);
+        }
+        this.showScreen("victory");
+      } else {
+        this.mode = "complete";
+        this.sound.levelComplete();
+        document.getElementById("complete-title").textContent =
+          `LEVEL ${lvlId} COMPLETE`;
+        document.getElementById("complete-stats").innerHTML = statsHTML;
+        this.showScreen("complete");
+      }
+    }
+
+    spawnFirework(x, y) {
+      const colors = ["#22d3ee", "#34d399", "#facc15", "#0ea5e9"];
+      for (let i = 0; i < 36; i++) {
+        const ang = (Math.PI * 2 * i) / 36;
+        const spd = 90 + Math.random() * 140;
+        this.victoryFireworks.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1.4,
+          maxLife: 1.4,
+          color: colors[i % colors.length]
+        });
+      }
+    }
+
+    triggerGameOver(reason) {
+      if (this.mode !== "playing") return;
+      this.mode = "gameover";
+      this.sound.gameOver();
+      document.getElementById("gameover-reason").textContent = reason;
+      this.showScreen("gameover");
+    }
+
 
   }
 })();
