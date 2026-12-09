@@ -1476,6 +1476,101 @@
       });
     }
 
+    startLevel(idx) {
+      if (!this.levelMgr.isUnlocked(this.levelMgr.levels[idx].id)) return;
+      this.sound.ensure();
+      this.currentLevelIdx = idx;
+      const def = this.levelMgr.levels[idx];
+
+      const perimeter = [
+        { x: 0, y: 0, w: CANVAS_W, h: BORDER, kind: "wall" },
+        { x: 0, y: CANVAS_H - BORDER, w: CANVAS_W, h: BORDER, kind: "wall" },
+        { x: 0, y: 0, w: BORDER, h: CANVAS_H, kind: "wall" },
+        { x: CANVAS_W - BORDER, y: 0, w: BORDER, h: CANVAS_H, kind: "wall" }
+      ];
+
+      const player = new Player(def.playerSpawn.x, def.playerSpawn.y);
+      const collimators = def.collimators.map((c, i) => {
+        const cfg = c.playerMounted ? { ...c, x: player.x, y: player.y } : c;
+        return new Collimator(cfg, i);
+      });
+      const beams = collimators.map(c => new PlasmaBeam(c));
+
+      this.selectedCollimatorIdx = 0;
+      this.beamActive = false;
+      this.victoryFireworks = [];
+
+      this.state = {
+        def,
+        elapsed: 0,
+        shake: 0,
+        player,
+        collimators,
+        beams,
+        obstacles: [...perimeter, ...def.obstacles].map(o => new Obstacle(o)),
+        abyssZones: def.abyssZones.map(a => ({ ...a })),
+        apertures: def.apertures.map(a => new TargetAperture(a)),
+        surges: def.surges.map(s => new ElectricalSurge(s)),
+        wind: new WindSystem(def.wind),
+        tokens: def.tokens.map(t => new EnergyToken(t)),
+        particles: [],
+        wasAlignedCount: 0
+      };
+
+      this.renderBeamSelector();
+      this.showToast(`LEVEL ${def.id}: ${def.title}`, def.desc);
+      this.hideAllScreens();
+      this.mode = "playing";
+      this.updateHUD();
+    }
+
+    renderBeamSelector() {
+      const cols = this.state.collimators;
+      if (cols.length <= 1) {
+        this.dom.beamSelectorBar.classList.add("hidden");
+        return;
+      }
+      this.dom.beamSelectorBar.classList.remove("hidden");
+      this.dom.beamSelectorBtns.innerHTML = "";
+      cols.forEach((c, i) => {
+        const b = document.createElement("button");
+        b.className = "bs-btn" + (i === this.selectedCollimatorIdx ? " active" : "");
+        b.textContent = c.isPlayerMounted ? `C${i + 1} (VEHICLE)` : `C${i + 1} (RELAY)`;
+        b.addEventListener("click", () => {
+          this.selectedCollimatorIdx = i;
+          this.renderBeamSelector();
+        });
+        this.dom.beamSelectorBtns.appendChild(b);
+      });
+    }
+
+    showToast(title, desc) {
+      this.dom.toastTitle.textContent = title;
+      this.dom.toastDesc.textContent = desc;
+      this.dom.toast.classList.remove("hidden");
+      this.dom.toast.style.opacity = "1";
+      this.toastTimer = 5.5;
+    }
+
+    togglePause() {
+      if (this.mode === "playing") {
+        this.mode = "paused";
+        document.getElementById("pause-title").textContent =
+          `PAUSED â€” LEVEL ${this.state.def.id}`;
+        document.getElementById("pause-objective").textContent = this.state.def.desc;
+        this.showScreen("pause");
+      } else if (this.mode === "paused") {
+        this.hideAllScreens();
+        this.mode = "playing";
+      }
+    }
+
+    goToMainMenu() {
+      this.mode = "menu";
+      this.dom.beamSelectorBar.classList.add("hidden");
+      this.showScreen("menu");
+    }
+
 
   }
 })();
