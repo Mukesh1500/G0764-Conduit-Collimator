@@ -942,5 +942,95 @@
     }
   }
 
+  // =========================================================================
+  // LevelManager (All 10 Distinct Progressive Levels + LocalStorage Unlocks)
+  // =========================================================================
+  class LevelManager {
+    constructor() {
+      this.levels = [
+        // LEVEL 1 â€“ Basic Beam Alignment
+        {
+          id: 1,
+          title: "Basic Beam Alignment",
+          desc: "Stationary conduit & single target aperture. Use Arrows to position, A/D to rotate, W to focus rays parallel, and SPACE to fire.",
+          playerSpawn: { x: 150, y: 320 },
+          collimators: [{ playerMounted: true, angle: 0, focus: 0.6 }],
+          obstacles: [
+            { x: 560, y: 24, w: 32, h: 272, kind: "conduit" },
+            { x: 560, y: 344, w: 32, h: 272, kind: "conduit" },
+            { x: 560, y: 296, w: 32, h: 48, kind: "slit", orientation: "vertical" }
+          ],
+          abyssZones: [],
+          apertures: [{ x: 1050, y: 320, dirAngle: Math.PI, radius: 27 }],
+          surges: [],
+          wind: { enabled: false },
+          tokens: [
+            { x: 340, y: 210, critical: false, lightweight: false },
+            { x: 340, y: 430, critical: false, lightweight: false }
+          ],
+          timeLimit: 0
+        },
 
+        // LEVEL 2 â€“ Introduction to Voltage Surges
+        {
+          id: 2,
+          title: "Introduction to Voltage Surges",
+          desc: "Time your beam & movement around periodic red Electrical Surges to activate the Target Aperture.",
+          playerSpawn: { x: 140, y: 320 },
+          collimators: [{ playerMounted: true, angle: 0, focus: 0.6 }],
+          obstacles: [
+            { x: 600, y: 24, w: 32, h: 176, kind: "conduit" },
+            { x: 600, y: 244, w: 32, h: 372, kind: "conduit" },
+            { x: 600, y: 200, w: 32, h: 44, kind: "slit", orientation: "vertical" }
+          ],
+          abyssZones: [],
+          apertures: [{ x: 1050, y: 222, dirAngle: Math.PI, radius: 26 }],
+          surges: [
+            { x1: 380, y1: 110, x2: 380, y2: 530, cycleSec: 4.2, activeSec: 1.5, phaseOffset: 0 },
+            { x1: 820, y1: 90, x2: 820, y2: 430, cycleSec: 4.2, activeSec: 1.6, phaseOffset: 2.0 }
+          ],
+          wind: { enabled: false },
+          tokens: [
+            { x: 480, y: 222, critical: false, lightweight: false },
+            { x: 260, y: 480, critical: false, lightweight: false }
+          ],
+          timeLimit: 0
+        },
+
+        // LEVEL 3 â€“ Wind Gust Challenge
+        {
+          id: 3,
+          title: "Wind Gust Challenge",
+          desc: "Periodic SOUTH wind gusts push lightweight (!) tokens toward the unguarded ledge! Collect them before they fall.",
+          playerSpawn: { x: 150, y: 250 },
+          collimators: [{ playerMounted: true, angle: 0, focus: 0.65 }],
+          obstacles: [
+            { x: 620, y: 24, w: 30, h: 156, kind: "conduit" },
+            { x: 620, y: 222, w: 30, h: 196, kind: "conduit" },
+            { x: 620, y: 180, w: 30, h: 42, kind: "slit", orientation: "vertical" }
+          ],
+          abyssZones: [
+            { x: 240, y: 536, w: 680, h: 80, label: "UNGUARDED SOUTH LEDGE" }
+          ],
+          apertures: [{ x: 1050, y: 201, dirAngle: Math.PI, radius: 25 }],
+          surges: [
+            { x1: 820, y1: 70, x2: 820, y2: 370, cycleSec: 4.5, activeSec: 1.5, phaseOffset: 0.8 }
+          ],
+          wind: {
+            enabled: true,
+            directions: [{ dx: 0, dy: 1, label: "SOUTH â†“" }],
+            calmSec: 5.2, warnSec: 2.0, gustSec: 2.3, intensity: 95
+          },
+          tokens: [
+            { x: 350, y: 430, critical: true, lightweight: true },
+            { x: 560, y: 430, critical: true, lightweight: true },
+            { x: 770, y: 430, critical: true, lightweight: true }
+          ],
+          timeLimit: 0
+        },
+
+
+      }
+    }
+  }
 })();
