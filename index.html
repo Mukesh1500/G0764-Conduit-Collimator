@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0764: Conduit Collimator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD -->
+    <header id="hud-bar">
+      <div class="hud-group hud-title-wrap">
+        <span class="badge-code">G0764</span>
+        <div>
+          <div class="hud-game-name">CONDUIT COLLIMATOR</div>
+          <div class="hud-level-name" id="hud-level-text">LEVEL 1 / 10 â€” Basic Beam Alignment</div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-telemetry">
+        <div class="telemetry-item">
+          <span class="t-label">ENERGY / HEALTH</span>
+          <div class="health-bar-outer">
+            <div class="health-bar-inner" id="hud-health-bar"></div>
+            <span class="health-bar-text" id="hud-health-text">100%</span>
+          </div>
+        </div>
+
+        <div class="telemetry-item">
+          <span class="t-label">TOKENS</span>
+          <span class="t-val cyan" id="hud-tokens">0 / 0</span>
+        </div>
+
+        <div class="telemetry-item">
+          <span class="t-label">TARGETS</span>
+          <span class="t-val green" id="hud-targets">0 / 1</span>
+        </div>
+
+        <div class="telemetry-item">
+          <span class="t-label">ALIGNMENT</span>
+          <span class="t-val" id="hud-alignment">STANDBY</span>
+        </div>
+
+        <div class="telemetry-item" id="hud-surge-box">
+          <span class="t-label">VOLTAGE SURGE</span>
+          <span class="t-val" id="hud-surge">NONE</span>
+        </div>
+
+        <div class="telemetry-item" id="hud-wind-box">
+          <span class="t-label">WIND GUST</span>
+          <span class="t-val" id="hud-wind">CALM</span>
+        </div>
+
+        <div class="telemetry-item">
+          <span class="t-label" id="hud-timer-label">TIMER</span>
+          <span class="t-val" id="hud-timer">00:00</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-actions">
+        <button class="hud-btn" id="btn-hud-sound" title="Toggle Sound">SOUND: ON</button>
+        <button class="hud-btn" id="btn-hud-pause" title="Pause (P)">PAUSE [P]</button>
+        <button class="hud-btn" id="btn-hud-restart" title="Restart Level (R)">RESTART [R]</button>
+        <button class="hud-btn" id="btn-hud-menu" title="Main Menu (Esc)">MENU [ESC]</button>
+      </div>
+    </header>
+
+
+  </div>
+</body>
+</html>
